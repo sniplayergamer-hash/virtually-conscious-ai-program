@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SOMA MIND — Yaşayan Connectome &amp; Felsefi Zihin</title>
+  <title>SOMA MIND — Virtually Conscious AI Program</title>
   <script type="importmap">
     {
       "imports": {
@@ -1215,11 +1215,42 @@
       },
     };
     const trText = (key) => (I18N[somaLang] && I18N[somaLang][key]) || I18N.en[key] || "";
+    const EN_TOKEN_MAP = {
+      merakli_uyaniklik: "curious_wakefulness",
+      huzurlu_akis: "peaceful_flow",
+      derin_dalginlik: "deep_reflection",
+      sicak_yakinlik: "warm_closeness",
+      yorgun_sessizlik: "tired_stillness",
+      canli_heyecan: "vivid_excitement",
+      gergin_tetikte: "tense_alert",
+      dingin_varlik: "calm_presence",
+      derin: "deep",
+      neseli: "joyful",
+      sefkatli: "compassionate",
+      sakin: "calm",
+      sohbet: "chat",
+      yorgun: "tired",
+      dusunceli: "thoughtful",
+      merakli: "curious",
+      destek: "support",
+      kesfetmek: "explore",
+      "nötr": "neutral",
+      sabah: "morning",
+      "öğleden sonra": "afternoon",
+      "akşam": "evening",
+      gece: "night",
+    };
+    const trToken = (raw) => {
+      const s = String(raw ?? "");
+      if (somaLang === "tr") return s;
+      return EN_TOKEN_MAP[s.toLowerCase()] || s;
+    };
 
     function applyLang(lang) {
       somaLang = lang === "tr" ? "tr" : "en";
       localStorage.setItem("soma_lang", somaLang);
       document.documentElement.lang = somaLang;
+      document.title = somaLang === "tr" ? "SOMA MIND — Yaşayan Connectome & Felsefi Zihin" : "SOMA MIND — Virtually Conscious AI Program";
       const d = I18N[somaLang];
       const setTxt = (sel, txt) => { const el = document.querySelector(sel); if (el) el.textContent = txt; };
       document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -1723,7 +1754,7 @@
       const d = Math.round((probs.derin || 0) * 100);
       const n = Math.round((probs.neseli || 0) * 100);
       const s = Math.round((probs.sefkatli || 0) * 100);
-      document.getElementById("schrodingerCollapsed").textContent = p.schrodinger.collapsed;
+      document.getElementById("schrodingerCollapsed").textContent = trToken(p.schrodinger.collapsed);
       document.getElementById("schrodingerEntropy").textContent = `${isTr ? "Entropi" : "Entropy"}: ${p.schrodinger.entropy.toFixed(3)}`;
       document.getElementById("probDerin").textContent = `${d}%`;
       document.getElementById("barDerin").style.width = `${d}%`;
@@ -1743,7 +1774,7 @@
       document.getElementById("barLoad").style.width = `${h.cognitive_load * 100}%`;
 
       if (p.qualia) {
-        document.getElementById("qualiaLabel").textContent = p.qualia.felt_label;
+        document.getElementById("qualiaLabel").textContent = trToken(p.qualia.felt_label);
         document.getElementById("qualiaSig").textContent = p.qualia.somatic_signature;
         const padEl = document.getElementById("qualiaPad");
         if (padEl) {
@@ -1758,7 +1789,7 @@
         }
       }
       if (p.other_minds) {
-        document.getElementById("otherMood").textContent = `${p.other_minds.user_mood} · ${p.other_minds.inferred_need}`;
+        document.getElementById("otherMood").textContent = `${trToken(p.other_minds.user_mood)} · ${trToken(p.other_minds.inferred_need)}`;
         document.getElementById("otherMeta").textContent = isTr
           ? `Empati: ${p.other_minds.empathy_score.toFixed(2)} | Değerlik: ${p.other_minds.user_valence.toFixed(2)}`
           : `Empathy: ${p.other_minds.empathy_score.toFixed(2)} | Valence: ${p.other_minds.user_valence.toFixed(2)}`;
@@ -1788,7 +1819,7 @@
       }
       if (p.self_model) {
         const sm = p.self_model;
-        document.getElementById("selfClock").textContent = `${sm.clock_str} · ${sm.time_of_day}`;
+        document.getElementById("selfClock").textContent = `${sm.clock_str} · ${trToken(sm.time_of_day)}`;
         document.getElementById("selfBelief").textContent = sm.existential_mode
           ? `${isTr ? "Tez" : "Thesis"}: ${sm.thesis}`
           : sm.self_belief;
@@ -1903,7 +1934,7 @@
       const item = _personaHistoryList[safeIdx] || {};
       if (dayEl) {
         const turns = item.turn_count != null ? ` · ${item.turn_count} ${somaLang === "tr" ? "tur" : "turns"}` : "";
-        dayEl.textContent = `${item.day_key || "-"} · ${item.dominant_cortex || "-"} · ${item.mood || "-"}${turns}`;
+        dayEl.textContent = `${item.day_key || "-"} · ${item.dominant_cortex || "-"} · ${trToken(item.mood || "-")}${turns}`;
       }
       if (beliefEl) beliefEl.textContent = item.self_belief ? String(item.self_belief) : "";
       if (diffEl) diffEl.textContent = _personaDiffSummary ? `${somaLang === "tr" ? "Değişim" : "Diff"}: ${_personaDiffSummary}` : "";
@@ -2012,7 +2043,7 @@
         badge.style.borderColor = "";
         return;
       }
-      const mood = String(empathy.mood || (somaLang === "tr" ? "nötr" : "neutral"));
+      const mood = trToken(empathy.mood || (somaLang === "tr" ? "nötr" : "neutral"));
       const intensity = Math.max(0, Math.min(1, Number(empathy.intensity || 0)));
       badge.textContent = somaLang === "tr" ? `${mood} · %${Math.round(intensity * 100)}` : `${mood} · ${Math.round(intensity * 100)}%`;
       const tint = typeof empathy.glow_tint === "string" ? empathy.glow_tint.trim() : "";
@@ -2121,7 +2152,9 @@
         return;
       }
 
-      const statusLabels = { open: "Bekliyor", asked: "Soruldu", resolved: "Çözüldü" };
+      const statusLabels = somaLang === "tr"
+        ? { open: "Bekliyor", asked: "Soruldu", resolved: "Çözüldü" }
+        : { open: "Pending", asked: "Asked", resolved: "Resolved" };
       for (const q of quests) {
         const item = document.createElement("div");
         item.className = "curiosity-item";
@@ -2144,7 +2177,7 @@
         const pct = Math.max(0, Math.min(100, Math.round(Number(q.uncertainty || 0) * 100)));
         const track = document.createElement("div");
         track.className = "curiosity-track";
-        track.title = `Belirsizlik: %${pct}`;
+        track.title = somaLang === "tr" ? `Belirsizlik: %${pct}` : `Uncertainty: ${pct}%`;
         const fill = document.createElement("div");
         fill.className = "curiosity-fill";
         fill.style.width = `${pct}%`;
