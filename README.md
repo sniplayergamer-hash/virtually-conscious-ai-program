@@ -1,4 +1,4 @@
-# SOMA MIND — Virtual Conscious AI Program
+# Virtually Conscious Artificial Intelligence Program
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -53,7 +53,7 @@
 ### Option 2: Run from Source
 
 ```bash
-git clone https://github.com/sniplayergamer-hash/soma-mind.git
+git clone https://github.com/sniplayergamer-hash/virtually-conscious-ai-program.git
 cd soma_mind
 pip install -r requirements.txt
 python soma_standalone.py
