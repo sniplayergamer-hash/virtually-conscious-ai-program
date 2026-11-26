@@ -1,0 +1,26 @@
+$ErrorActionPreference = "Stop"
+Set-Location $PSScriptRoot
+
+$py = if (Get-Command py -ErrorAction SilentlyContinue) { "py" } else { "python" }
+
+& $py -m PyInstaller --version *> $null
+if ($LASTEXITCODE -ne 0) {
+    & $py -m pip install pyinstaller
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+& $py -m PyInstaller `
+    --noconfirm `
+    --onedir `
+    --name SomaMind `
+    --add-data "static;static" `
+    --hidden-import uvicorn.logging `
+    --hidden-import uvicorn.loops.auto `
+    --hidden-import uvicorn.protocols.http.auto `
+    --hidden-import uvicorn.protocols.websockets.auto `
+    --hidden-import uvicorn.lifespan.on `
+    soma_standalone.py
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+New-Item -ItemType Directory -Force -Path "dist" | Out-Null
+Compress-Archive -Path "dist\SomaMind" -DestinationPath "dist\SomaMind-Windows-x64.zip" -Force

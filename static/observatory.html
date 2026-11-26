@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOMA Maturation Observatory</title>
+  <style>
+    :root {
+      --bg: #070a10;
+      --panel: #0c111b;
+      --panel-alt: #101725;
+      --border: #1e293b;
+      --border-hi: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --emerald: #34d399;
+      --violet: #a78bfa;
+      --rose: #fb7185;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(rgba(56, 189, 248, 0.12) 1px, transparent 1px),
+        radial-gradient(circle at 50% 0%, #0f172a 0%, var(--bg) 65%);
+      background-size: 24px 24px, 100% 100%;
+      color: var(--text);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: rgba(12, 17, 27, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--amber);
+      box-shadow: 0 0 10px var(--amber);
+      animation: pulse 2.2s infinite ease-in-out;
+    }
+    .status-dot.ok { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+    .status-dot.err { background: var(--rose); box-shadow: 0 0 10px var(--rose); animation: none; }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.3); opacity: 0.45; }
+    }
+
+    .brand h1 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .meta-pill {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hi);
+      background: var(--panel-alt);
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn,
+    .nav-link,
+    .tab-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hi);
+      background: var(--panel-alt);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, opacity 0.14s ease;
+    }
+
+    .btn:hover,
+    .nav-link:hover,
+    .tab-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .btn:active,
+    .tab-btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 18px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .error-banner {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(251, 113, 133, 0.5);
+      background: rgba(251, 113, 133, 0.1);
+      color: var(--rose);
+      font-size: 0.85rem;
+    }
+    .error-banner.show { display: block; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card,
+    .panel {
+      background: rgba(12, 17, 27, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .kpi-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-color: var(--border-hi);
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .kpi-value {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 0.94rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 3px;
+      border-radius: 2px;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      position: relative;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 250px;
+      display: block;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .chart-tooltip {
+      margin-top: 8px;
+      min-height: 20px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-family: "JetBrains Mono", Consolas, monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .neural-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .sub-heading {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.77rem;
+    }
+
+    .bar-name { color: var(--text); }
+    .bar-val { color: var(--muted); font-family: "JetBrains Mono", Consolas, monospace; }
+
+    .bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #162032;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--cyan);
+      transition: transform 0.25s ease;
+      transform-origin: left center;
+    }
+    .bar-fill.cortex { background: var(--amber); }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hi);
+      background: var(--panel-alt);
+      color: var(--text);
+    }
+
+    .chip.recent {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+    }
+
+    .day-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hi);
+      background: var(--panel-alt);
+      color: var(--muted);
+    }
+    .day-chip strong { color: var(--text); }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn.active {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+    }
+
+    .evo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    .evo-item {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .evo-item-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hi);
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .badge.amber { color: var(--amber); background: rgba(245, 158, 11, 0.1); }
+    .badge.emerald { color: var(--emerald); background: rgba(52, 211, 153, 0.1); }
+
+    .evo-text { font-size: 0.88rem; color: var(--text); }
+    .evo-sub { font-size: 0.82rem; color: var(--muted); }
+    .empty-msg { font-size: 0.84rem; color: var(--muted); padding: 14px 4px; }
+
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .neural-cols { grid-template-columns: 1fr; }
+      .container { padding: 14px 12px 24px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="status-dot" id="statusDot" aria-hidden="true"></div>
+      <h1 data-i18n="title">SOMA Maturation Observatory</h1>
+      <span class="meta-pill" id="lastUpdated" data-i18n="loading">Loading...</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn" id="langToggleBtn" title="EN / TR">EN / TR</button>
+      <button type="button" class="btn" id="refreshBtn" data-i18n="refresh" title="Refresh data now">↻ Refresh</button>
+      <a href="/" class="nav-link" data-i18n="backToChat">← Back to Chat</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="error-banner" id="errorBanner" role="alert"></div>
+
+    <section class="kpi-grid" aria-label="Key Metrics">
+      <article class="kpi-card">
+        <span class="kpi-label" data-i18n="kpiTurns">Total Turns</span>
+        <span class="kpi-value" id="kpiTurns">—</span>
+        <span class="kpi-sub" id="kpiQuests">Quest: —</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label" data-i18n="kpiEngrams">Engrams</span>
+        <span class="kpi-value" id="kpiEngrams">—</span>
+        <span class="kpi-sub" id="kpiNeurons">Active neurons: —</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label" data-i18n="kpiDreams">Dreams</span>
+        <span class="kpi-value" id="kpiDreams">—</span>
+        <span class="kpi-sub" id="kpiDecay">Fly decay: —</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label" data-i18n="kpiDrift">Identity Drift</span>
+        <span class="kpi-value" id="kpiDrift">—</span>
+        <span class="kpi-sub" id="kpiMortal">Mortal: —</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label" data-i18n="kpiHonesty">Honesty Score</span>
+        <span class="kpi-value" id="kpiHonesty">—</span>
+        <span class="kpi-sub" id="kpiMirror">Mirror audit: —</span>
+      </article>
+    </section>
+
+    <section class="main-grid">
+      <article class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title" data-i18n="chartTitle">Valence &amp; Depth Evolution</h2>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span><span data-i18n="legendValence">Valence (-1..1)</span></span>
+            <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span><span data-i18n="legendDepth">Depth (0..1)</span></span>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <svg class="chart-svg" id="episodeChart" viewBox="0 0 640 240" role="img" aria-label="Valence and Depth dual line chart"></svg>
+          <div class="chart-tooltip" id="chartTooltip" data-i18n="chartTip">Hover a point to inspect turn details.</div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title" data-i18n="neuralTitle">Neurotransmitters &amp; Cortex</h2>
+          <span class="meta-pill" id="neuralSource" data-i18n="live">Live</span>
+        </div>
+        <div class="neural-cols">
+          <div>
+            <div class="sub-heading" data-i18n="subNt">5 Neurotransmitters</div>
+            <div class="bar-list" id="ntBars"></div>
+          </div>
+          <div>
+            <div class="sub-heading" data-i18n="subCortex">6 Cortex Regions</div>
+            <div class="bar-list" id="cortexBars"></div>
+          </div>
+        </div>
+        <div class="sub-heading" style="margin-top:14px;" data-i18n="subPersona">Daily Persona Timeline</div>
+        <div class="chip-row" id="personaChips"></div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title" data-i18n="engramTitle">FlyWire Engram Cloud</h2>
+        <span class="meta-pill" id="engramCountPill">0 engrams</span>
+      </div>
+      <div class="chip-row" id="engramCloud"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title" data-i18n="evoTitle">Evolution Timeline</h2>
+        <div class="tabs" role="tablist" aria-label="Evolution Tabs">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="beliefs" data-i18n="tabBeliefs">Beliefs</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="dreams" data-i18n="tabDreams">Dreams</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="curiosity" data-i18n="tabCuriosity">Curiosity</button>
+        </div>
+      </div>
+      <div class="evo-list" id="evoList"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const REFRESH_MS = 5000;
+      const I18N = {
+        en: {
+          title: "SOMA Maturation Observatory",
+          loading: "Loading...",
+          updated: "Updated: ",
+          fetchErr: "Failed to load data: ",
+          badApi: "Invalid API response",
+          refresh: "↻ Refresh",
+          refreshTitle: "Refresh data now",
+          backToChat: "← Back to Chat",
+          kpiTurns: "Total Turns",
+          kpiEngrams: "Engrams",
+          kpiDreams: "Dreams",
+          kpiDrift: "Identity Drift",
+          kpiHonesty: "Honesty Score",
+          questPrefix: "Quest: ",
+          neuronsPrefix: "Active neurons: ",
+          yes: "Yes",
+          no: "No",
+          chartTitle: "Valence & Depth Evolution",
+          legendValence: "Valence (-1..1)",
+          legendDepth: "Depth (0..1)",
+          chartEmpty: "No episode data yet.",
+          chartWait: "Waiting for episode records.",
+          chartTip: "Hover a point to inspect turn details.",
+          turnPrefix: "Turn #",
+          neuralTitle: "Neurotransmitters & Cortex",
+          live: "Live",
+          liveNeural: "Live Neural",
+          timeline: "Timeline",
+          subNt: "5 Neurotransmitters",
+          subCortex: "6 Cortex Regions",
+          subPersona: "Daily Persona Timeline",
+          noData: "No data.",
+          noPersona: "No daily persona records yet.",
+          day: "Day",
+          turnUnit: "turns",
+          engramTitle: "FlyWire Engram Cloud",
+          engramUnit: "engrams",
+          noEngrams: "No engrams learned yet.",
+          evoTitle: "Evolution Timeline",
+          tabBeliefs: "Beliefs",
+          tabDreams: "Dreams",
+          tabCuriosity: "Curiosity",
+          noBeliefs: "No belief records yet.",
+          confidence: "Confidence: ",
+          noDreams: "No dream records yet.",
+          insight: "Insight: ",
+          noCuriosity: "No curiosity records yet.",
+          topicFallback: "Topic",
+          uncertainty: "Uncertainty: ",
+          answer: "Answer: "
+        },
+        tr: {
+          title: "SOMA Olgunlaşma Gözlemevi",
+          loading: "Yükleniyor...",
+          updated: "Güncel: ",
+          fetchErr: "Veri alınamadı: ",
+          badApi: "Geçersiz API yanıtı",
+          refresh: "↻ Yenile",
+          refreshTitle: "Veriyi şimdi yenile",
+          backToChat: "← Sohbete Dön",
+          kpiTurns: "Toplam Tur",
+          kpiEngrams: "Engram Sayısı",
+          kpiDreams: "Rüya Sayısı",
+          kpiDrift: "Kimlik Kayması",
+          kpiHonesty: "Dürüstlük Skoru",
+          questPrefix: "Görev: ",
+          neuronsPrefix: "Aktif nöron: ",
+          yes: "Evet",
+          no: "Hayır",
+          chartTitle: "Epizodik Duygu & Derinlik Eğrisi",
+          legendValence: "Valence (-1..1)",
+          legendDepth: "Depth (0..1)",
+          chartEmpty: "Henüz epizod verisi yok.",
+          chartWait: "Epizod kaydı bekleniyor.",
+          chartTip: "Nokta üzerine gelerek tur detayını inceleyin.",
+          turnPrefix: "Tur #",
+          neuralTitle: "Nörotransmitter & Korteks Aktivitesi",
+          live: "Canlı",
+          liveNeural: "Canlı Nöral",
+          timeline: "Zaman Çizelgesi",
+          subNt: "5 Nörotransmitter",
+          subCortex: "6 Korteks",
+          subPersona: "Günlük Persona Zaman Çizelgesi",
+          noData: "Veri yok.",
+          noPersona: "Henüz günlük persona kaydı yok.",
+          day: "Gün",
+          turnUnit: "tur",
+          engramTitle: "FlyWire Engram Bulutu",
+          engramUnit: "engram",
+          noEngrams: "Henüz engram öğrenilmedi.",
+          evoTitle: "Evrim Zaman Çizelgesi",
+          tabBeliefs: "İnançlar",
+          tabDreams: "Rüyalar",
+          tabCuriosity: "Merak",
+          noBeliefs: "Henüz inanç kaydı yok.",
+          confidence: "Güven: ",
+          noDreams: "Henüz rüya kaydı yok.",
+          insight: "İçgörü: ",
+          noCuriosity: "Henüz merak kaydı yok.",
+          topicFallback: "Konu",
+          uncertainty: "Belirsizlik: ",
+          answer: "Yanıt: "
+        }
+      };
+
+      let obsLang = "en";
+      try {
+        obsLang = (localStorage.getItem("soma_lang") || "en") === "tr" ? "tr" : "en";
+      } catch (_) {
+        obsLang = "en";
+      }
+      let activeTab = "beliefs";
+      let latestData = null;
+      let lastUpdatedAt = null;
+      let timerId = null;
+
+      const el = (id) => document.getElementById(id);
+      const t = (key) => (I18N[obsLang] || I18N.en)[key] || I18N.en[key] || key;
+
+      function applyLang(lang) {
+        obsLang = lang === "tr" ? "tr" : "en";
+        document.documentElement.lang = obsLang;
+        document.title = t("title");
+        document.querySelectorAll("[data-i18n]").forEach((node) => {
+          const key = node.getAttribute("data-i18n");
+          if (key) node.textContent = t(key);
+        });
+        const refBtn = el("refreshBtn");
+        if (refBtn) refBtn.title = t("refreshTitle");
+        const langBtn = el("langToggleBtn");
+        if (langBtn) {
+          langBtn.textContent = "EN / TR";
+          langBtn.setAttribute("aria-pressed", obsLang === "tr" ? "true" : "false");
+          langBtn.title = obsLang === "en" ? "Switch to Turkish (TR)" : "İngilizceye geç (EN)";
+        }
+        if (lastUpdatedAt) {
+          el("lastUpdated").textContent = t("updated") + lastUpdatedAt.toLocaleTimeString(obsLang === "tr" ? "tr-TR" : "en-US");
+        }
+        if (latestData) renderAll(latestData);
+      }
+
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function makeEl(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function makeSvg(tag, attrs) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs || {})) {
+          node.setAttribute(k, String(v));
+        }
+        return node;
+      }
+
+      function fmtNum(v, digits) {
+        const n = Number(v);
+        if (!Number.isFinite(n)) return "—";
+        return digits === undefined ? String(n) : n.toFixed(digits);
+      }
+
+      function fmtPct(v) {
+        const n = Number(v);
+        if (!Number.isFinite(n)) return "—";
+        const pct = n >= 0 && n <= 1 ? n * 100 : n;
+        return Math.round(pct) + "%";
+      }
+
+      function norm01(v) {
+        const n = Number(v);
+        if (!Number.isFinite(n)) return 0;
+        if (n > 1) return Math.max(0, Math.min(1, n / 100));
+        return Math.max(0, Math.min(1, n));
+      }
+
+      function fmtTs(ts) {
+        if (!ts) return "—";
+        const d = new Date(ts);
+        if (Number.isNaN(d.getTime())) return String(ts);
+        return d.toLocaleString(obsLang === "tr" ? "tr-TR" : "en-US", {
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+      }
+
+      function renderSummary(data) {
+        const s = data.summary || {};
+        const ln = data.live_neural || {};
+        el("kpiTurns").textContent = fmtNum(s.turn_count);
+        el("kpiQuests").textContent = t("questPrefix") + fmtNum(s.quest_count);
+        el("kpiEngrams").textContent = fmtNum(s.engram_count);
+        el("kpiNeurons").textContent = t("neuronsPrefix") + fmtNum(ln.active_neurons);
+        el("kpiDreams").textContent = fmtNum(s.dream_count);
+        el("kpiDecay").textContent = "Fly decay: " + (ln.fly_decay_pct !== undefined ? fmtNum(ln.fly_decay_pct, 1) + "%" : "—");
+        el("kpiDrift").textContent = fmtNum(s.identity_drift, 3);
+        el("kpiMortal").textContent = "Mortal: " + (ln.mortal === undefined ? "—" : ln.mortal ? t("yes") : t("no"));
+        el("kpiHonesty").textContent = fmtPct(s.honesty_score);
+        const ma = ln.mirror_audit;
+        el("kpiMirror").textContent = "Mirror audit: " + (ma === undefined || ma === null ? "—" : typeof ma === "object" ? (ma.status || JSON.stringify(ma)) : String(ma));
+      }
+
+      function renderEpisodeChart(episodes) {
+        const svg = el("episodeChart");
+        const tip = el("chartTooltip");
+        clearNode(svg);
+
+        const list = Array.isArray(episodes) ? episodes : [];
+        if (!list.length) {
+          const tNode = makeSvg("text", { x: 320, y: 124, "text-anchor": "middle", fill: "#94a3b8", "font-size": 13 });
+          tNode.textContent = t("chartEmpty");
+          svg.appendChild(tNode);
+          tip.textContent = t("chartWait");
+          return;
+        }
+        tip.textContent = t("chartTip");
+
+        const W = 640, H = 240;
+        const pad = { l: 42, r: 40, t: 18, b: 28 };
+        const iw = W - pad.l - pad.r;
+        const ih = H - pad.t - pad.b;
+
+        const yVal = (v) => {
+          const clamped = Math.max(-1, Math.min(1, Number(v) || 0));
+          return pad.t + ((1 - clamped) / 2) * ih;
+        };
+        const yDep = (d) => {
+          const clamped = Math.max(0, Math.min(1, Number(d) || 0));
+          return pad.t + (1 - clamped) * ih;
+        };
+        const xAt = (i) => list.length === 1 ? pad.l + iw / 2 : pad.l + (i / (list.length - 1)) * iw;
+
+        [-1, 0, 1].forEach((tick) => {
+          const y = yVal(tick);
+          svg.appendChild(makeSvg("line", {
+            x1: pad.l, y1: y, x2: W - pad.r, y2: y,
+            stroke: tick === 0 ? "#334155" : "#1e293b",
+            "stroke-dasharray": tick === 0 ? "4 4" : "2 4"
+          }));
+          const lbl = makeSvg("text", { x: pad.l - 8, y: y + 4, "text-anchor": "end", fill: "#38bdf8", "font-size": 10 });
+          lbl.textContent = tick > 0 ? "+1" : String(tick);
+          svg.appendChild(lbl);
+        });
+
+        [0, 0.5, 1].forEach((tick) => {
+          const y = yDep(tick);
+          const lbl = makeSvg("text", { x: W - pad.r + 6, y: y + 4, "text-anchor": "start", fill: "#f59e0b", "font-size": 10 });
+          lbl.textContent = tick.toFixed(1);
+          svg.appendChild(lbl);
+        });
+
+        const valPts = list.map((ep, i) => `${xAt(i).toFixed(1)},${yVal(ep.valence).toFixed(1)}`).join(" ");
+        const depPts = list.map((ep, i) => `${xAt(i).toFixed(1)},${yDep(ep.depth).toFixed(1)}`).join(" ");
+
+        svg.appendChild(makeSvg("polyline", { fill: "none", stroke: "#38bdf8", "stroke-width": 2.2, points: valPts }));
+        svg.appendChild(makeSvg("polyline", { fill: "none", stroke: "#f59e0b", "stroke-width": 2.2, points: depPts }));
+
+        list.forEach((ep, i) => {
+          const cx = xAt(i);
+          const cyV = yVal(ep.valence);
+          const cyD = yDep(ep.depth);
+
+          const cV = makeSvg("circle", { cx, cy: cyV, r: 4, fill: "#38bdf8", stroke: "#070a10", "stroke-width": 1.5 });
+          const cD = makeSvg("circle", { cx, cy: cyD, r: 4, fill: "#f59e0b", stroke: "#070a10", "stroke-width": 1.5 });
+
+          const showTip = () => {
+            const preview = ep.user_preview ? ` · "${ep.user_preview}"` : "";
+            tip.textContent = `${t("turnPrefix")}${ep.turn ?? i + 1} | Valence: ${fmtNum(ep.valence, 2)} | Depth: ${fmtNum(ep.depth, 2)}${preview}`;
+          };
+          cV.addEventListener("mouseenter", showTip);
+          cD.addEventListener("mouseenter", showTip);
+          cV.addEventListener("click", showTip);
+          cD.addEventListener("click", showTip);
+
+          svg.appendChild(cV);
+          svg.appendChild(cD);
+
+          if (i === 0 || i === list.length - 1 || i === Math.floor(list.length / 2)) {
+            const xl = makeSvg("text", { x: cx, y: H - 8, "text-anchor": "middle", fill: "#94a3b8", "font-size": 10 });
+            xl.textContent = "#" + (ep.turn ?? i + 1);
+            svg.appendChild(xl);
+          }
+        });
+      }
+
+      function renderBarGroup(container, dict, limit, isCortex) {
+        clearNode(container);
+        const entries = Object.entries(dict || {}).slice(0, limit);
+        if (!entries.length) {
+          container.appendChild(makeEl("div", "empty-msg", t("noData")));
+          return;
+        }
+        entries.forEach(([name, val]) => {
+          const row = makeEl("div", "bar-row");
+          const meta = makeEl("div", "bar-meta");
+          meta.appendChild(makeEl("span", "bar-name", name));
+          meta.appendChild(makeEl("span", "bar-val", fmtPct(val)));
+          const track = makeEl("div", "bar-track");
+          const fill = makeEl("div", isCortex ? "bar-fill cortex" : "bar-fill");
+          const ratio = norm01(val);
+          fill.style.width = "100%";
+          fill.style.transform = `scaleX(${ratio.toFixed(3)})`;
+          track.appendChild(fill);
+          row.appendChild(meta);
+          row.appendChild(track);
+          container.appendChild(row);
+        });
+      }
+
+      function renderNeuralAndPersona(data) {
+        const ln = data.live_neural || {};
+        const timeline = Array.isArray(data.persona_timeline) ? data.persona_timeline : [];
+        const lastDay = timeline.length ? timeline[timeline.length - 1] : {};
+
+        const hasLiveNt = ln.neurotransmitters && Object.keys(ln.neurotransmitters).length > 0;
+        const hasLiveCx = ln.cortex_activity && Object.keys(ln.cortex_activity).length > 0;
+
+        const nts = hasLiveNt ? ln.neurotransmitters : (lastDay.neurotransmitters || {});
+        const cortex = hasLiveCx ? ln.cortex_activity : (lastDay.cortex_activity || {});
+
+        el("neuralSource").textContent = hasLiveNt || hasLiveCx ? t("liveNeural") : (lastDay.day_key || t("timeline"));
+        renderBarGroup(el("ntBars"), nts, 5, false);
+        renderBarGroup(el("cortexBars"), cortex, 6, true);
+
+        const chips = el("personaChips");
+        clearNode(chips);
+        if (!timeline.length) {
+          chips.appendChild(makeEl("span", "empty-msg", t("noPersona")));
+          return;
+        }
+        timeline.forEach((item) => {
+          const chip = makeEl("span", "day-chip");
+          chip.appendChild(makeEl("strong", null, item.day_key || t("day")));
+          const info = ` · ${fmtNum(item.turn_count)} ${t("turnUnit")} · ${item.dominant_cortex || "—"} · ${item.mood || "—"}`;
+          chip.appendChild(document.createTextNode(info));
+          chips.appendChild(chip);
+        });
+      }
+
+      function renderEngrams(engrams) {
+        const cloud = el("engramCloud");
+        const pill = el("engramCountPill");
+        clearNode(cloud);
+        const list = Array.isArray(engrams) ? engrams : [];
+        pill.textContent = list.length + " " + t("engramUnit");
+        if (!list.length) {
+          cloud.appendChild(makeEl("span", "empty-msg", t("noEngrams")));
+          return;
+        }
+        const recentThreshold = Math.max(0, list.length - 5);
+        list.forEach((item, idx) => {
+          const cls = idx >= recentThreshold ? "chip recent" : "chip";
+          cloud.appendChild(makeEl("span", cls, item));
+        });
+      }
+
+      function renderEvolution(data) {
+        const listEl = el("evoList");
+        clearNode(listEl);
+        if (!data) return;
+
+        if (activeTab === "beliefs") {
+          const items = Array.isArray(data.beliefs) ? data.beliefs : [];
+          if (!items.length) {
+            listEl.appendChild(makeEl("div", "empty-msg", t("noBeliefs")));
+            return;
+          }
+          items.forEach((b) => {
+            const card = makeEl("div", "evo-item");
+            const head = makeEl("div", "evo-item-head");
+            head.appendChild(makeEl("span", "badge", t("confidence") + fmtPct(b.confidence)));
+            head.appendChild(makeEl("span", null, fmtTs(b.ts)));
+            card.appendChild(head);
+            card.appendChild(makeEl("div", "evo-text", b.text || "—"));
+            listEl.appendChild(card);
+          });
+        } else if (activeTab === "dreams") {
+          const items = Array.isArray(data.dreams) ? data.dreams : [];
+          if (!items.length) {
+            listEl.appendChild(makeEl("div", "empty-msg", t("noDreams")));
+            return;
+          }
+          items.forEach((d) => {
+            const card = makeEl("div", "evo-item");
+            const head = makeEl("div", "evo-item-head");
+            head.appendChild(makeEl("span", "badge amber", `${t("turnPrefix")}${d.turn_start ?? "?"} – #${d.turn_end ?? "?"}`));
+            head.appendChild(makeEl("span", null, fmtTs(d.ts)));
+            card.appendChild(head);
+            card.appendChild(makeEl("div", "evo-text", d.summary || "—"));
+            if (d.insight) card.appendChild(makeEl("div", "evo-sub", t("insight") + d.insight));
+            listEl.appendChild(card);
+          });
+        } else {
+          const items = Array.isArray(data.curiosity) ? data.curiosity : [];
+          if (!items.length) {
+            listEl.appendChild(makeEl("div", "empty-msg", t("noCuriosity")));
+            return;
+          }
+          items.forEach((c) => {
+            const card = makeEl("div", "evo-item");
+            const head = makeEl("div", "evo-item-head");
+            head.appendChild(makeEl("span", "badge emerald", `${c.topic || t("topicFallback")} · ${c.status || "—"}`));
+            head.appendChild(makeEl("span", "badge", t("uncertainty") + fmtPct(c.uncertainty)));
+            card.appendChild(head);
+            card.appendChild(makeEl("div", "evo-text", c.question || "—"));
+            if (c.answer) card.appendChild(makeEl("div", "evo-sub", t("answer") + c.answer));
+            listEl.appendChild(card);
+          });
+        }
+      }
+
+      function renderAll(data) {
+        latestData = data;
+        renderSummary(data);
+        renderEpisodeChart(data.episodes);
+        renderNeuralAndPersona(data);
+        renderEngrams(data.engrams);
+        renderEvolution(data);
+      }
+
+      async function fetchObservatory() {
+        const dot = el("statusDot");
+        const err = el("errorBanner");
+        const btn = el("refreshBtn");
+        btn.disabled = true;
+        try {
+          const res = await fetch("/api/observatory", { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          if (!data || data.ok === false) throw new Error((data && data.error) || t("badApi"));
+          dot.className = "status-dot ok";
+          err.className = "error-banner";
+          err.textContent = "";
+          lastUpdatedAt = new Date();
+          el("lastUpdated").textContent = t("updated") + lastUpdatedAt.toLocaleTimeString(obsLang === "tr" ? "tr-TR" : "en-US");
+          renderAll(data);
+        } catch (e) {
+          dot.className = "status-dot err";
+          err.className = "error-banner show";
+          err.textContent = t("fetchErr") + (e && e.message ? e.message : String(e));
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeTab = btn.getAttribute("data-tab") || "beliefs";
+          document.querySelectorAll(".tab-btn").forEach((b) => {
+            const on = b === btn;
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          renderEvolution(latestData);
+        });
+      });
+
+      el("langToggleBtn").addEventListener("click", () => {
+        const next = obsLang === "en" ? "tr" : "en";
+        try { localStorage.setItem("soma_lang", next); } catch (_) {}
+        applyLang(next);
+      });
+      el("refreshBtn").addEventListener("click", fetchObservatory);
+      applyLang(obsLang);
+      fetchObservatory();
+      timerId = setInterval(fetchObservatory, REFRESH_MS);
+      window.addEventListener("beforeunload", () => { if (timerId) clearInterval(timerId); });
+    })();
+  </script>
+</body>
+</html>

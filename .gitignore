@@ -1,0 +1,16 @@
+.env
+__pycache__/
+*.pyc
+*.bak
+.pytest_cache/
+dist/
+build/
+*.spec
+data/*
+!data/.gitkeep
+graphify-out/
+.token-economy/
+blender/*.zip
+blender/*.blend*
+TE_STRESS_LOG.md
+PROJE_HARITASI.md

@@ -1,0 +1,3226 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOMA MIND — Yaşayan Connectome &amp; Felsefi Zihin</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #070a10;
+      --panel: #0c111b;
+      --panel-alt: #101725;
+      --border: #1e293b;
+      --border-hi: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --violet: #a78bfa;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 18%, #0f172a 0%, var(--bg) 68%);
+      color: var(--text);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: rgba(12, 17, 27, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      animation: pulse 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: 0.9;
+      }
+
+      50% {
+        transform: scale(1.35);
+        opacity: 0.45;
+      }
+    }
+
+    .brand h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .badge {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hi);
+      background: var(--panel-alt);
+      color: var(--cyan);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select,
+    button,
+    .nav-obs-link {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hi);
+      background: var(--panel-alt);
+      color: var(--text);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .nav-obs-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    select:hover,
+    button:hover,
+    .nav-obs-link:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button.active {
+      border-color: var(--emerald);
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--emerald);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(420px, 1fr) 360px 350px;
+      gap: 12px;
+      padding: 12px;
+      width: 100%;
+      max-width: none;
+      height: calc(100vh - 68px);
+      max-height: calc(100vh - 68px);
+      overflow: hidden;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1240px) {
+      .layout {
+        grid-template-columns: 1fr;
+        height: auto;
+        max-height: none;
+        overflow: visible;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+      max-height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .hud-scroll {
+      height: 100%;
+      max-height: 100%;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    .card-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Chat column */
+    .chat-log {
+      flex: 1;
+      min-height: 420px;
+      max-height: calc(100vh - 200px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+    }
+
+    .msg {
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      max-width: 90%;
+      word-break: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .msg.soma {
+      align-self: flex-start;
+      background: var(--panel-alt);
+      border: 1px solid var(--border-hi);
+    }
+
+    .msg-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 4px;
+      font-family: "JetBrains Mono", Consolas, monospace;
+    }
+
+    .chat-form {
+      position: relative;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .chat-form input {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hi);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .chat-form button {
+      flex-shrink: 0;
+      min-height: 44px;
+    }
+
+    .chat-form input:focus {
+      border-color: var(--cyan);
+    }
+
+    /* Center face canvas */
+    .face-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      max-height: 100%;
+      min-height: 0;
+    }
+
+    #face3dWrap {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 360px;
+      max-height: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #0a1626 0%, #05080f 85%);
+      border: 1px solid var(--border);
+    }
+
+    #face3dWrap canvas {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
+    #faceCanvas {
+      display: none;
+      width: 100%;
+      max-width: 640px;
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 45%, #0e1628 0%, #070a10 75%);
+      border: 1px solid var(--border);
+    }
+
+    .face-caption {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* HUD meters */
+    .hud-block {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hud-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .hud-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #070a10;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      transition: width 0.2s ease;
+    }
+
+    .bar-fill.warm {
+      background: linear-gradient(90deg, var(--amber), var(--rose));
+    }
+
+    .bar-fill.calm {
+      background: linear-gradient(90deg, var(--emerald), var(--cyan));
+    }
+
+    .stance-pill {
+      display: inline-block;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--violet);
+      color: var(--violet);
+      background: rgba(167, 139, 250, 0.12);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .pulse-dot,
+      .bar-fill,
+      button,
+      select,
+      .trace-drawer,
+      .trace-backdrop {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+    .bp { display:none; position:absolute; right:20px; top:70px; z-index:50; width:360px;
+      background:var(--panel); border:1px solid var(--border-hi); border-radius:14px; padding:14px;
+      flex-direction:column; gap:10px; box-shadow:0 12px 40px rgba(0,0,0,.55); }
+    .bp.open { display:flex; }
+    .bp-row { display:flex; flex-direction:column; gap:4px; font-size:.78rem; color:var(--muted); }
+    .bp-row input { min-height:44px; padding:0 12px; border-radius:10px; border:1px solid var(--border-hi);
+      background:var(--bg); color:var(--text); outline:none; }
+    .bp-row input:focus { border-color:var(--cyan); }
+    .bp-actions { display:flex; gap:8px; }
+    .bp-actions button { flex:1; }
+    .bp-status { font-size:.78rem; color:var(--muted); word-break:break-word; min-height:1.2em; }
+    .dock-tabs { display:flex; gap:6px; width:100%; margin-bottom:4px; }
+    .dock-tab { flex:1; min-height:40px; padding:0 10px; font-size:0.80rem; font-weight:700; border-radius:10px; }
+    .dock-tab.active { border-color:var(--cyan); background:rgba(56,189,248,0.14); color:var(--cyan); }
+    .settings-group { background:var(--panel-alt); border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:9px; }
+    .settings-group-title { font-size:0.78rem; font-weight:700; color:var(--cyan); letter-spacing:0.05em; text-transform:uppercase; display:flex; justify-content:space-between; align-items:center; }
+    .st-field { display:flex; flex-direction:column; gap:4px; font-size:0.78rem; color:var(--muted); }
+    .st-field label { display:flex; justify-content:space-between; align-items:center; color:var(--text); font-weight:600; }
+    .st-field label span.val { color:var(--cyan); font-family:"JetBrains Mono",Consolas,monospace; font-size:0.75rem; }
+    .st-field input[type="text"], .st-field input[type="password"], .st-field input[type="number"], .st-field select, .st-field textarea {
+      width:100%; min-height:40px; padding:6px 10px; border-radius:9px; border:1px solid var(--border-hi);
+      background:var(--bg); color:var(--text); font-size:0.83rem; outline:none;
+    }
+    .st-field textarea { min-height:64px; resize:vertical; font-family:inherit; }
+    .st-field input[type="range"] { width:100%; accent-color:var(--cyan); cursor:pointer; }
+    .st-row { display:flex; gap:8px; align-items:center; }
+    .st-row > * { flex:1; }
+    .hide-pane { display:none !important; }
+    .msg-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px; }
+    .msg-foot .msg-meta { margin-top:0; }
+    .trace-btn { min-width:44px; min-height:44px; padding:0 10px; border-radius:10px; border:1px solid var(--border-hi);
+      background:rgba(7,10,16,0.75); color:var(--text); cursor:pointer; font-size:0.95rem;
+      display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .trace-btn:hover { border-color:var(--cyan); color:var(--cyan); }
+    .trace-backdrop { position:fixed; inset:0; background:rgba(3,6,12,0.68); z-index:90; opacity:0; pointer-events:none;
+      transition:opacity 0.2s ease; }
+    .trace-backdrop.open { opacity:1; pointer-events:auto; }
+    .trace-drawer { position:fixed; top:0; right:0; bottom:0; width:min(460px,100vw); z-index:95;
+      background:var(--bg); border-left:1px solid var(--border-hi); box-shadow:-12px 0 40px rgba(0,0,0,0.65);
+      display:flex; flex-direction:column; transform:translateX(100%); opacity:0; pointer-events:none;
+      transition:transform 0.22s ease, opacity 0.22s ease; }
+    .trace-drawer.open { transform:translateX(0); opacity:1; pointer-events:auto; }
+    .trace-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px;
+      background:var(--panel); border-bottom:1px solid var(--border-hi); }
+    .trace-title { font-size:0.92rem; font-weight:700; color:var(--cyan); }
+    .trace-close { min-width:44px; min-height:44px; padding:0 12px; border-radius:10px; border:1px solid var(--border-hi);
+      background:var(--panel-alt); color:var(--text); cursor:pointer; font-weight:700; }
+    .trace-close:hover { border-color:var(--rose); color:var(--rose); }
+    .trace-body { flex:1; overflow-y:auto; overflow-x:hidden; padding:14px; display:flex; flex-direction:column; gap:12px; }
+    .trace-sec { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:11px 12px;
+      display:flex; flex-direction:column; gap:8px; }
+    .trace-sec-title { font-size:0.74rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--muted); }
+    .trace-status { padding:18px 12px; text-align:center; color:var(--muted); font-size:0.86rem;
+      background:var(--panel); border:1px solid var(--border); border-radius:12px; }
+    .trace-cand { background:var(--panel-alt); border:1px solid var(--border); border-radius:9px; padding:8px 10px;
+      display:flex; flex-direction:column; gap:5px; }
+    .trace-cand.won { border-color:var(--amber); background:rgba(251,191,36,0.08); }
+    .trace-cand-top { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.78rem; }
+    .trace-tag { font-family:"JetBrains Mono",Consolas,monospace; color:var(--cyan); font-weight:600; word-break:break-word; }
+    .trace-cand.won .trace-tag { color:var(--amber); }
+    .trace-badge { font-size:0.7rem; font-weight:700; padding:1px 6px; border-radius:999px;
+      border:1px solid var(--amber); color:var(--amber); background:rgba(251,191,36,0.14); flex-shrink:0; }
+    .trace-bar { height:5px; border-radius:999px; background:rgba(148,163,184,0.18); overflow:hidden; }
+    .trace-bar-fill { height:100%; background:var(--cyan); border-radius:999px; }
+    .trace-cand.won .trace-bar-fill { background:var(--amber); }
+    .trace-sum { font-size:0.8rem; color:var(--text); word-break:break-word; }
+    .trace-kv { display:grid; grid-template-columns:minmax(110px,auto) 1fr; gap:6px 10px; font-size:0.79rem; align-items:baseline; }
+    .trace-k { color:var(--muted); font-family:"JetBrains Mono",Consolas,monospace; word-break:break-word; }
+    .trace-v { color:var(--text); font-family:"JetBrains Mono",Consolas,monospace; word-break:break-word; }
+    .trace-pre { white-space:pre-wrap; word-break:break-word; font-size:0.82rem; color:var(--text); line-height:1.5; }
+    .curiosity-card { background:#0c111b; border:1px solid #334155; border-left:3px solid #fbbf24; }
+    .curiosity-list { display:flex; flex-direction:column; gap:7px; }
+    .curiosity-item { background:#070a10; border:1px solid #1e293b; border-radius:9px; padding:8px 9px; display:flex; flex-direction:column; gap:5px; }
+    .curiosity-top { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+    .curiosity-q { font-size:0.8rem; color:var(--text); line-height:1.35; word-break:break-word; flex:1; }
+    .curiosity-badge { font-family:"JetBrains Mono",Consolas,monospace; font-size:0.69rem; font-weight:700; padding:1px 7px; border-radius:999px; border:1px solid #fbbf24; color:#fbbf24; background:rgba(251,191,36,0.12); flex-shrink:0; }
+    .curiosity-badge.asked { border-color:var(--cyan); color:var(--cyan); background:rgba(56,189,248,0.12); }
+    .curiosity-track { width:100%; height:6px; border-radius:999px; background:#0c111b; border:1px solid #1e293b; overflow:hidden; }
+    .curiosity-fill { height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#f59e0b,#fbbf24); }
+    .curiosity-foot { display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; color:var(--muted); }
+    .dream-card, .persona-card { background:#0c111b; border:1px solid #334155; }
+    .dream-card { border-left:3px solid var(--violet); }
+    .persona-card { border-left:3px solid var(--cyan); }
+    .dream-narrative { font-size:0.8rem; color:var(--text); line-height:1.4; word-break:break-word; }
+    .dream-tags { display:flex; flex-wrap:wrap; gap:5px; }
+    .dream-tag { font-family:"JetBrains Mono",Consolas,monospace; font-size:0.7rem; padding:2px 7px; border-radius:999px;
+      background:#070a10; border:1px solid #334155; color:#cbd5e1; }
+    .dream-btn, .persona-btn { min-height:44px; padding:0 12px; border-radius:10px; border:1px solid #334155;
+      background:#070a10; color:var(--text); font-weight:600; font-size:0.82rem; cursor:pointer;
+      transition:transform 0.15s ease, opacity 0.15s ease; }
+    .dream-btn:hover, .persona-btn:hover { border-color:var(--cyan); transform:translateY(-1px); }
+    .dream-btn:disabled, .persona-btn:disabled { opacity:0.55; cursor:not-allowed; transform:none; }
+    .persona-range { width:100%; accent-color:var(--cyan); cursor:pointer; min-height:32px; }
+    .persona-actions { display:flex; gap:8px; }
+    .persona-actions .persona-btn { flex:1; }
+    .persona-btn.active { border-color:var(--cyan); color:var(--cyan); background:rgba(56,189,248,0.12); }
+    .empathy-badge { font-family:"JetBrains Mono",Consolas,monospace; font-size:0.72rem; font-weight:600;
+      padding:2px 8px; border-radius:999px; border:1px solid #334155; background:#070a10; color:var(--emerald);
+      transition:transform 0.18s ease, opacity 0.18s ease; }
+    .mortal-card { background:#0c111b; border:1px solid #334155; border-left:3px solid var(--emerald); }
+    .mortal-badge { font-family:"JetBrains Mono",Consolas,monospace; font-size:0.7rem; font-weight:700;
+      padding:2px 8px; border-radius:999px; border:1px solid #334155; background:#070a10; color:var(--emerald);
+      transition:transform 0.18s ease, opacity 0.18s ease; }
+    .mortal-badge[data-mode="exhausted_rest"] { border-color:var(--amber); color:var(--amber); }
+    .mortal-badge[data-mode="tension_protect"] { border-color:var(--rose); color:var(--rose); }
+    .mortal-badge[data-mode="curious_seek"] { border-color:var(--cyan); color:var(--cyan); }
+    .mortal-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; }
+    .mortal-meter { display:flex; flex-direction:column; gap:3px; }
+    .mortal-meter-top { display:flex; justify-content:space-between; font-size:0.74rem; color:var(--muted);
+      font-family:"JetBrains Mono",Consolas,monospace; }
+    .mortal-track { width:100%; height:5px; border-radius:999px; background:#070a10; border:1px solid #1e293b; overflow:hidden; }
+    .mortal-fill { width:100%; height:100%; border-radius:999px; background:linear-gradient(90deg,var(--emerald),var(--cyan));
+      transform-origin:left center; transform:scaleX(0); transition:transform 0.2s ease, opacity 0.2s ease; }
+    .mortal-chips { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; align-items:center; }
+    .mortal-chip { font-family:"JetBrains Mono",Consolas,monospace; font-size:0.71rem; color:var(--muted);
+      padding:2px 7px; border-radius:999px; background:#070a10; border:1px solid #1e293b; }
+    .mortal-audit { background:#070a10; border:1px solid #1e293b; border-radius:9px; padding:7px 9px;
+      display:flex; flex-direction:column; gap:4px; }
+    .mortal-audit-top { display:flex; justify-content:space-between; align-items:center; font-size:0.75rem;
+      font-family:"JetBrains Mono",Consolas,monospace; }
+    .mortal-critique { font-size:0.78rem; color:var(--text); line-height:1.35; word-break:break-word; }
+    @media (prefers-reduced-motion: reduce) {
+      .curiosity-card, .curiosity-item, .curiosity-badge, .curiosity-fill,
+      .dream-card, .dream-btn, .persona-card, .persona-btn, .empathy-badge,
+      .mortal-card, .mortal-badge, .mortal-fill { animation:none !important; transition:none !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="pulse-dot" id="wsDot"></div>
+      <h1>SOMA MIND</h1>
+      <span class="badge" id="sourceBadge">Connectome yükleniyor...</span>
+    </div>
+    <div class="controls-row">
+      <select id="backendSelect" aria-label="LLM Backend" title="Hızlı Yapay Zeka Kaynağı Seçimi"></select>
+      <select id="modelSelect" aria-label="Model" title="Hızlı Model Seçimi"></select>
+      <button id="ttsToggle" class="active" type="button" title="Sesli Yanıt Aç/Kapat">Ses: Açık</button>
+      <button id="micBtn" type="button" title="Mikrofonla Konuş">Mikrofon</button>
+      <a class="nav-obs-link" href="/observatory" target="_blank" rel="noopener" title="SOMA Olgunlaşma Gözlemevini Aç">📊 Gözlemevi</a>
+      <button id="bpToggle" type="button" title="Tüm İnce Ayarlar Sekmesini Aç">⚙ Ayarlar</button>
+      <button id="langToggleBtn" type="button" style="min-height:44px;" title="Language / Dil">TR</button>
+    </div>
+  </header>
+
+  <div id="backendPanel" class="bp" style="display:none !important"></div>
+
+  <main class="layout">
+    <!-- Wide Stage: Three.js 3D Neural Head Stage -->
+    <section class="card face-wrap">
+      <div class="card-title" style="width: 100%;">
+        <span>Sinirsel 3B Kafa Sahnesi</span>
+        <span id="tickLabel" class="badge">Tick 0</span>
+      </div>
+      <div id="face3dWrap" style="position:relative;overflow:hidden;background:radial-gradient(ellipse 75% 85% at 50% 48%, #071422 0%, #04080f 85%);">
+        <canvas id="lpCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;"></canvas>
+        <div id="lpVignette" style="pointer-events:none;position:absolute;inset:0;background:radial-gradient(ellipse 88% 92% at 50% 50%, rgba(4,8,15,0) 76%, rgba(4,8,15,0.52) 100%);"></div>
+        <div id="lpStatusPill" style="pointer-events:none;position:absolute;left:14px;bottom:12px;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(4,12,24,0.72);border:1px solid rgba(0,229,255,0.28);color:#7dd3fc;">3B Kafa yükleniyor...</div>
+      </div>
+      <canvas id="faceCanvas" width="640" height="640"></canvas>
+      <div class="face-caption">
+        <span id="firingLabel">Ateşleme: 0.000</span>
+        <span id="decayLabel">Sinaptik Uyum: %0.0</span>
+      </div>
+    </section>
+
+    <!-- Right Dock 1: Live Dialogue -->
+    <section class="card">
+      <div class="card-title">
+        <span>Canlı Sohbet</span>
+        <span id="statusText" class="hud-sub">Hazır</span>
+      </div>
+      <div class="chat-log" id="chatLog">
+        <div class="msg soma" data-i18n-welcome="1">
+          Merhaba dostum. Zihnim uyanık ve seni tüm dikkatimle dinliyorum. Bana dilediğin her şeyi sorabilir ya da
+          sadece sessizce yüzümü izleyebilirsin.
+        </div>
+      </div>
+      <form class="chat-form" id="chatForm">
+        <input id="chatInput" type="text" placeholder="SOMA ile konuş (örn. Bilinç nedir?)..." autocomplete="off" />
+        <button id="sendBtn" type="submit">Gönder</button>
+      </form>
+    </section>
+
+    <!-- Right Dock 2: Tabbed Philosophy HUD & Full Settings -->
+    <section class="card hud-scroll" id="rightDockCard">
+      <div class="dock-tabs">
+        <button type="button" class="dock-tab active" id="tabBtnHud">🧠 Felsefe &amp; Nöral</button>
+        <button type="button" class="dock-tab" id="tabBtnSettings">⚙ Ayarlar</button>
+      </div>
+
+      <div id="paneHud" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="card-title">
+          <span>Felsefi Düşünce Motorları</span>
+        </div>
+
+      <div class="hud-block">
+        <div class="hud-label">
+          <span>Sinaptik Uyum &amp; Öğrenme</span>
+          <span id="flyDecayVal">%0.0</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill calm" id="flyDecayBar"></div>
+        </div>
+        <div class="hud-sub" id="brainCounts">Nöron: - | Sinaps: -</div>
+        <div class="hud-sub" id="cortexSummary">6 Korteks: yükleniyor...</div>
+        <div class="hud-sub" id="ntSummary">DA: - | SER: - | GABA: -</div>
+      </div>
+
+      <div class="hud-block">
+        <div class="hud-label">
+          <span>Cogito (İç Monolog)</span>
+          <span id="cogitoSalience">0.00</span>
+        </div>
+        <div class="hud-sub" id="cogitoThought">...</div>
+      </div>
+
+      <div class="hud-block">
+        <div class="hud-label">
+          <span>Theseus'un Gemisi (Kimlik)</span>
+          <span id="theseusDrift">Δ %0.0</span>
+        </div>
+        <div class="hud-sub" id="theseusSummary">...</div>
+        <div class="hud-sub" id="theseusMeta">Tur: 0 | Anı: 0</div>
+      </div>
+
+      <div class="hud-block">
+        <div class="hud-label">
+          <span>Schrödinger Süperpozisyonu</span>
+          <span class="stance-pill" id="schrodingerCollapsed">sefkatli</span>
+        </div>
+        <div class="hud-sub" id="schrodingerEntropy">Entropi: 0.00</div>
+        <div class="hud-label"><span>Derin</span><span id="probDerin">34%</span></div>
+        <div class="bar-track">
+          <div class="bar-fill" id="barDerin"></div>
+        </div>
+        <div class="hud-label"><span>Neşeli</span><span id="probNeseli">33%</span></div>
+        <div class="bar-track">
+          <div class="bar-fill warm" id="barNeseli"></div>
+        </div>
+        <div class="hud-label"><span>Şefkatli</span><span id="probSefkatli">33%</span></div>
+        <div class="bar-track">
+          <div class="bar-fill calm" id="barSefkatli"></div>
+        </div>
+      </div>
+
+      <div class="hud-block">
+        <div class="card-title" style="margin-bottom: 4px;"><span>Homeostaz</span></div>
+        <div class="hud-label"><span>Merak</span><span id="valCuriosity">0.60</span></div>
+        <div class="bar-track">
+          <div class="bar-fill" id="barCuriosity"></div>
+        </div>
+        <div class="hud-label"><span>Yakınlık</span><span id="valWarmth">0.65</span></div>
+        <div class="bar-track">
+          <div class="bar-fill warm" id="barWarmth"></div>
+        </div>
+        <div class="hud-label"><span>Dinginlik</span><span id="valCalm">0.75</span></div>
+        <div class="bar-track">
+          <div class="bar-fill calm" id="barCalm"></div>
+        </div>
+        <div class="hud-label"><span>Bilişsel Yük</span><span id="valLoad">0.15</span></div>
+        <div class="bar-track">
+          <div class="bar-fill" id="barLoad"></div>
+        </div>
+      </div>
+
+      <div class="hud-block">
+        <div class="hud-label">
+          <span>Qualia (Bedenlenmiş His)</span>
+          <span class="stance-pill" id="qualiaLabel">huzurlu_akis</span>
+        </div>
+        <div class="hud-sub" id="qualiaSig">S:0.00 I:0.00 M:0.00</div>
+        <div class="hud-sub" id="qualiaPad">PAD: P +0.20 · A 0.25 · D 0.50 · Yorgunluk 0.10</div>
+      </div>
+
+      <div class="hud-block">
+        <div class="hud-label">
+          <span>Öteki Zihinler (Empati)</span>
+          <span id="otherMood">sakin · sohbet</span>
+        </div>
+        <div class="hud-sub" id="otherMeta">Empati: 0.65 | Değerlik: 0.10</div>
+        <div class="hud-label" style="margin-top:4px;">
+          <span>Ayna Empati</span>
+          <span class="empathy-badge" id="mirrorEmpathyBadge">nötr · %0</span>
+        </div>
+      </div>
+
+      <div class="hud-block">
+        <div class="hud-label">
+          <span>Dasein (Zaman &amp; Rüya)</span>
+          <span id="daseinDreams">Rüya: 0</span>
+        </div>
+        <div class="hud-sub" id="daseinNote">...</div>
+        <div class="hud-sub" id="daseinDreamDetail"></div>
+      </div>
+
+      <div class="hud-block">
+        <div class="hud-label">
+          <span>Gödel (Öz-Sorgulama)</span>
+          <span id="godelCap">Güven ≤ %75</span>
+        </div>
+        <div class="hud-sub" id="godelNote">...</div>
+        <div class="hud-sub" id="godelTension" style="color:#fbbf24;"></div>
+      </div>
+
+      <div class="hud-block">
+        <div class="hud-label">
+          <span>Öz-Gözlem (Diyalektik)</span>
+          <span id="selfClock">--:--</span>
+        </div>
+        <div class="hud-sub" id="selfBelief">...</div>
+        <div class="hud-sub" id="selfConcepts">Kavramlar: -</div>
+      </div>
+
+      <div class="hud-block curiosity-card" id="curiosityCard" style="display:none;">
+        <div class="hud-label">
+          <span style="color:#fbbf24;">Merak Listesi</span>
+          <span id="curiosityOpenCount">0 açık</span>
+        </div>
+        <div class="curiosity-list" id="curiosityList"></div>
+        <div class="curiosity-foot">
+          <span id="curiosityResolved">Çözülen: 0</span>
+        </div>
+      </div>
+
+      <div class="hud-block dream-card" id="dreamTheaterCard">
+        <div class="hud-label">
+          <span style="color:var(--violet);">🌙 Rüya Tiyatrosu</span>
+          <span class="stance-pill" id="dreamCountBadge">0 rüya</span>
+        </div>
+        <div class="hud-sub" id="dreamTitle">Henüz rüya örülmedi.</div>
+        <div class="dream-narrative" id="dreamNarrative"></div>
+        <div class="dream-tags" id="dreamSources"></div>
+        <button type="button" id="dreamWeaveBtn" class="dream-btn">🌙 Rüya Ör</button>
+      </div>
+
+      <div class="hud-block persona-card" id="personaHistoryCard">
+        <div class="hud-label">
+          <span style="color:var(--cyan);">⏳ Kişilik Zaman Yolculuğu</span>
+          <span class="stance-pill" id="personaEraBadge">Bugün</span>
+        </div>
+        <input id="personaRange" class="persona-range" type="range" min="0" max="0" step="1" value="0" aria-label="Kişilik Günü" />
+        <div class="hud-sub" id="personaDayInfo">Henüz günlük kayıt yok.</div>
+        <div class="hud-sub" id="personaBeliefInfo"></div>
+        <div class="hud-sub" id="personaDiffInfo" style="color:var(--amber);"></div>
+        <div class="persona-actions">
+          <button type="button" id="personaApplyBtn" class="persona-btn">Döneme Geç</button>
+          <button type="button" id="personaResetBtn" class="persona-btn">Bugüne Dön</button>
+        </div>
+      </div>
+
+      <div class="hud-block mortal-card" id="mortalCard" style="display:none;">
+        <div class="hud-label">
+          <span style="color:var(--emerald);">İç-Duyum &amp; Öz-Eleştiri</span>
+          <span class="mortal-badge" id="mortalModeBadge" data-mode="balanced">Dengeli</span>
+        </div>
+        <div class="mortal-grid">
+          <div class="mortal-meter">
+            <div class="mortal-meter-top"><span>Enerji</span><span id="mortalValEnergy">0%</span></div>
+            <div class="mortal-track"><div class="mortal-fill" id="mortalBarEnergy"></div></div>
+          </div>
+          <div class="mortal-meter">
+            <div class="mortal-meter-top"><span>Bütünlük</span><span id="mortalValIntegrity">0%</span></div>
+            <div class="mortal-track"><div class="mortal-fill" id="mortalBarIntegrity"></div></div>
+          </div>
+          <div class="mortal-meter">
+            <div class="mortal-meter-top"><span>Merak</span><span id="mortalValHunger">0%</span></div>
+            <div class="mortal-track"><div class="mortal-fill" id="mortalBarHunger"></div></div>
+          </div>
+          <div class="mortal-meter">
+            <div class="mortal-meter-top"><span>Bağ</span><span id="mortalValBond">0%</span></div>
+            <div class="mortal-track"><div class="mortal-fill" id="mortalBarBond"></div></div>
+          </div>
+        </div>
+        <div class="mortal-chips">
+          <span class="mortal-chip" id="mortalPrecisionChip">Precision 0.00</span>
+          <span class="mortal-chip" id="mortalHwChip">CPU - · RAM -</span>
+        </div>
+        <div class="mortal-audit" id="mortalAuditBox">
+          <div class="mortal-audit-top">
+            <span style="color:var(--muted);">Öz-Eleştiri Dürüstlük</span>
+            <span id="mortalHonestyVal" style="color:var(--cyan);font-weight:700;">%100</span>
+          </div>
+          <div class="mortal-critique" id="mortalCritiqueText"></div>
+        </div>
+      </div>
+      </div><!-- /#paneHud -->
+
+      <div id="paneSettings" class="hide-pane" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="settings-group">
+          <div class="settings-group-title">
+            <span>🤖 Yapay Zeka &amp; Model Seçimi</span>
+            <button type="button" id="stRefreshModels" style="min-height:28px;padding:0 9px;font-size:0.75rem;" title="Modelleri yeniden tara">↻ Yenile</button>
+          </div>
+          <div class="st-field">
+            <label for="stBackend">AI Kaynağı (Backend)</label>
+            <select id="stBackend"></select>
+          </div>
+          <div class="st-field">
+            <label for="stModel">Seçili Model</label>
+            <select id="stModel"></select>
+          </div>
+          <div class="st-field">
+            <label for="stCustomModel">Özel Model Adı (Listede yoksa elle yaz)</label>
+            <input id="stCustomModel" type="text" placeholder="Örn: qwen2.5-coder:7b veya google/gemini-2.5-pro" />
+          </div>
+          <div class="st-field" id="stOllamaUrlRow">
+            <label for="stOllamaUrl">Ollama Sunucu Adresi</label>
+            <input id="stOllamaUrl" type="text" placeholder="http://127.0.0.1:11434" />
+          </div>
+          <div class="st-field" id="bpKeyRow" style="display:none">
+            <label for="bpKey">OpenRouter API Anahtarı</label>
+            <input id="bpKey" type="password" autocomplete="off" placeholder="sk-or-v1-..." />
+          </div>
+          <div class="st-field" id="bpCmdRow" style="display:none">
+            <label for="bpCmd">Özel CLI Komutu</label>
+            <input id="bpCmd" type="text" placeholder="mycli -p {prompt} (prompt yoksa stdin)" />
+          </div>
+          <div class="st-row">
+            <button id="bpApply" type="button" class="active" style="min-height:38px;">✓ Kaynağı &amp; Modeli Uygula</button>
+            <button id="bpTest" type="button" style="min-height:38px;">⚡ Bağlantıyı Test Et</button>
+          </div>
+          <div id="bpStatus" class="bp-status">Kaynak ve model seçimi hazır.</div>
+
+          <div class="st-field">
+            <label for="stTemp">Yaratıcılık / Sıcaklık (Temperature) <span class="val" id="valTemp">0.72</span></label>
+            <input id="stTemp" type="range" min="0.10" max="1.40" step="0.02" value="0.72" />
+          </div>
+          <div class="st-field">
+            <label for="stMaxTokens">Maksimum Yanıt Uzunluğu (Token) <span class="val" id="valMaxTokens">280</span></label>
+            <input id="stMaxTokens" type="range" min="80" max="1024" step="20" value="280" />
+          </div>
+          <div class="st-field">
+            <label for="stNumCtx">Bağlam Penceresi (Ollama Context) <span class="val" id="valNumCtx">4096</span></label>
+            <select id="stNumCtx">
+              <option value="2048">2048 (Hızlı / Düşük VRAM)</option>
+              <option value="4096" selected>4096 (Dengeli — Önerilen)</option>
+              <option value="8192">8192 (Geniş Hafıza)</option>
+              <option value="16384">16384 (Çok Geniş Hafıza)</option>
+            </select>
+          </div>
+          <div class="st-field">
+            <label for="stHistoryTurns">Hatırlanan Sohbet Geçmişi (Tur) <span class="val" id="valHistoryTurns">6</span></label>
+            <input id="stHistoryTurns" type="range" min="1" max="20" step="1" value="6" />
+          </div>
+          <div class="st-field">
+            <label for="stPersona">Ek Kişilik &amp; Davranış Yönergesi (İsteğe Bağlı)</label>
+            <textarea id="stPersona" placeholder="Örn: Cevaplarında varoluşçu felsefeden ve nörobilimden kısa metaforlar kullan..."></textarea>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-title"><span>🔊 Ses &amp; Konuşma (TTS)</span></div>
+          <div class="st-field">
+            <label for="stVoice">Türkçe Ses Karakteri</label>
+            <select id="stVoice">
+              <option value="tr-TR-EmelNeural">Emel Neural (Kadın — Doğal &amp; Sıcak)</option>
+              <option value="tr-TR-AhmetNeural">Ahmet Neural (Erkek — Tok &amp; Sakin)</option>
+            </select>
+          </div>
+          <div class="st-field">
+            <label for="stRate">Konuşma Hızı <span class="val" id="valRate">-4%</span></label>
+            <input id="stRate" type="range" min="-35" max="35" step="1" value="-4" />
+          </div>
+          <div class="st-field">
+            <label for="stPitch">Ses Tonu (Pitch) <span class="val" id="valPitch">-3Hz</span></label>
+            <input id="stPitch" type="range" min="-20" max="20" step="1" value="-3" />
+          </div>
+          <div class="st-row">
+            <button type="button" id="stTestVoice" style="min-height:38px;">🔊 Sesi Test Et</button>
+            <button type="button" id="stStopVoice" style="min-height:38px;">⏹ Sesi Durdur</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-title"><span>🎭 Canlı Portre &amp; Yüz Animasyonu</span></div>
+          <div class="st-row">
+            <button type="button" id="stEyeFollowBtn" class="active" style="min-height:38px;">👁 Fare Bakış Takibi: Açık</button>
+          </div>
+          <div class="st-field">
+            <label for="stZoomScale">Portre Boyutu (Ekrana Sığdırma) <span class="val" id="valZoomScale">0.95x</span></label>
+            <input id="stZoomScale" type="range" min="0.70" max="1.35" step="0.01" value="0.95" />
+          </div>
+          <div class="st-field">
+            <label for="stMotionScale">Baş Hareketi Genliği <span class="val" id="valMotionScale">1.00x</span></label>
+            <input id="stMotionScale" type="range" min="0.0" max="2.0" step="0.05" value="1.0" />
+          </div>
+          <div class="st-field">
+            <label for="stLipScale">Türkçe Dudak Senkronu Şiddeti <span class="val" id="valLipScale">1.00x</span></label>
+            <input id="stLipScale" type="range" min="0.3" max="2.0" step="0.05" value="1.0" />
+          </div>
+          <div class="st-field">
+            <label for="stBlinkInt">Göz Kırpma Sıklığı (Saniye) <span class="val" id="valBlinkInt">3.5 sn</span></label>
+            <input id="stBlinkInt" type="range" min="1.5" max="8.0" step="0.5" value="3.5" />
+          </div>
+          <div class="st-field">
+            <label for="stBaseSmile">Dinlenme Tebessümü <span class="val" id="valBaseSmile">0.08</span></label>
+            <input id="stBaseSmile" type="range" min="-0.10" max="0.45" step="0.02" value="0.08" />
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-title"><span>🧬 Sinir Ağı, Felsefe &amp; Bellek</span></div>
+          <div class="st-field">
+            <label for="stStance">Duruş / Ruh Hali Modu</label>
+            <select id="stStance">
+              <option value="auto">Otomatik (Schrödinger Kuantum Çökmesi)</option>
+              <option value="derin">Derin &amp; Felsefi (Sabit)</option>
+              <option value="neseli">Neşeli &amp; Canlı (Sabit)</option>
+              <option value="sefkatli">Şefkatli &amp; Empatik (Sabit)</option>
+            </select>
+          </div>
+          <div class="st-field">
+            <label for="stTickHz">Nöral &amp; Felsefi Simülasyon Hızı <span class="val" id="valTickHz">10 Hz</span></label>
+            <input id="stTickHz" type="range" min="2" max="20" step="1" value="10" />
+          </div>
+          <div class="st-field">
+            <label for="stPlasticity">Sinaptik Öğrenme (STDP) Hızı <span class="val" id="valPlasticity">1.00x</span></label>
+            <input id="stPlasticity" type="range" min="0.0" max="2.5" step="0.1" value="1.0" />
+          </div>
+          <div class="st-row">
+            <button type="button" id="stProactiveBtn" style="min-height:44px;">✨ Proaktif İç-Ses: Kapalı</button>
+          </div>
+          <div class="st-field">
+            <label for="stProactiveIdle">Proaktif Sessizlik Eşiği <span class="val" id="valProactiveIdle">90 sn</span></label>
+            <input id="stProactiveIdle" type="range" min="20" max="600" step="10" value="90" />
+          </div>
+          <div class="st-row">
+            <button type="button" id="stTriggerDream" style="min-height:44px;">🌙 Şimdi Rüya Damıt</button>
+            <button type="button" id="stTriggerProactive" style="min-height:44px;">💬 Proaktif İç-Ses</button>
+          </div>
+          <div class="st-row">
+            <button type="button" id="stOpenJournal" style="min-height:44px;">📖 İnanç, Çekirdek &amp; Özel Defter</button>
+          </div>
+          <div id="journalBox" style="display:none;padding:8px;border:1px solid rgba(148,163,184,.25);border-radius:8px;font-size:12px;max-height:240px;overflow:auto;"></div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-title"><span>🧭 İçten Öz-Denetim &amp; Evrim Motoru</span></div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.45;">
+            Ollama dışındaki güçlü modellerde (OpenRouter / Antigravity / Gemini) SOMA kendi organlarını ve eksiklerini içeriden ölçüp <code>data/evolution/</code> altına yol haritası üretir.
+          </div>
+          <div class="st-row">
+            <button type="button" id="stRunAudit" class="active" style="min-height:44px;">🔍 Sistemi Sorgula &amp; Geliştirme Planı Oluştur</button>
+          </div>
+          <div class="st-row">
+            <button type="button" id="stShowLatestAudit" style="min-height:40px;">📄 Son Evrim Raporunu Göster</button>
+            <button type="button" id="stAutoAuditBtn" style="min-height:40px;">🤖 Otomatik Öz-Denetim: Kapalı</button>
+          </div>
+          <div class="st-field">
+            <label for="stAutoAuditEvery">Otomatik Denetim Aralığı (Tur) <span class="val" id="valAutoAuditEvery">20 tur</span></label>
+            <input id="stAutoAuditEvery" type="range" min="5" max="60" step="5" value="20" />
+          </div>
+          <div id="auditBox" style="display:none;padding:10px;border:1px solid rgba(56,189,248,.3);border-radius:8px;font-size:12px;max-height:300px;overflow:auto;white-space:pre-wrap;line-height:1.5;background:rgba(7,10,16,.75);"></div>
+        </div>
+
+        <div class="settings-group">
+          <div class="st-row">
+            <button type="button" id="stSaveAll" class="active" style="min-height:44px;">💾 Tüm Ayarları Kaydet</button>
+            <button type="button" id="stResetDefaults" style="min-height:44px;">🔄 Varsayılanlar</button>
+          </div>
+          <div class="st-row">
+            <button type="button" id="stClearChatMem" style="min-height:38px;">🧹 Sohbet Belleğini Temizle</button>
+            <button type="button" id="stClearTheseus" style="min-height:38px;">🧠 Tüm Anıları Sıfırla</button>
+          </div>
+          <div id="stSaveStatus" class="bp-status">Değişiklikler anında uygulanır ve kaydedilir.</div>
+        </div>
+      </div><!-- /#paneSettings -->
+    </section>
+  </main>
+
+  <div id="traceBackdrop" class="trace-backdrop" aria-hidden="true"></div>
+  <aside id="traceDrawer" class="trace-drawer" role="dialog" aria-modal="true" aria-label="Düşünce mikroskobu" aria-hidden="true">
+    <div class="trace-head">
+      <div id="traceDrawerTitle" class="trace-title">🔍 Düşünce Mikroskobu</div>
+      <button type="button" id="traceCloseBtn" class="trace-close" aria-label="Düşünce mikroskobunu kapat">✕</button>
+    </div>
+    <div id="traceDrawerBody" class="trace-body"></div>
+  </aside>
+
+  <script>
+    const canvas = document.getElementById("faceCanvas");
+    const ctx = canvas.getContext("2d");
+    const moodRing = document.createElement("div");
+    moodRing.id = "moodRing";
+    moodRing.style.display = "none";
+    const wrapEl = document.getElementById("face3dWrap");
+    const chatLog = document.getElementById("chatLog");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const modelSelect = document.getElementById("modelSelect");
+    const backendSelect = document.getElementById("backendSelect");
+    const ttsToggle = document.getElementById("ttsToggle");
+    const micBtn = document.getElementById("micBtn");
+    const langToggleBtn = document.getElementById("langToggleBtn");
+    const bpBadge = document.getElementById("bpBadge") || (() => { const s = document.createElement("span"); s.id = "bpBadge"; s.style.marginLeft = "8px"; s.style.fontSize = "0.78rem"; return s; })();
+
+    let somaLang = localStorage.getItem("soma_lang") === "tr" ? "tr" : "en";
+    const I18N = {
+      en: {
+        langBtn: "TR",
+        langTitle: "Türkçe'ye geç",
+        welcome: "Hello, my friend. My mind is awake and listening with full attention. Ask me anything you wish, or simply watch my face in silence.",
+        chatPlaceholder: "Talk to SOMA (e.g. What is consciousness?)...",
+        send: "Send",
+        exportTitle: "Export chat (.md)",
+        clearTitle: "Clear chat",
+        settings: "⚙ Settings",
+        settingsTitle: "Open Full Settings Tab",
+        hudTab: "🧠 Philosophy & Neural",
+        observatory: "📊 Observatory",
+        observatoryTitle: "Open SOMA Maturation Observatory",
+        voiceOn: "Voice: On",
+        voiceOff: "Voice: Off",
+        mic: "Mic",
+        micListening: "Listening...",
+        ready: "Ready",
+        traceTitle: "🔍 Thought Microscope",
+        traceTurnPrefix: "🔍 Thought Microscope · Turn #",
+        traceLabel: "Thought microscope",
+        traceCloseLabel: "Close thought microscope",
+        curiosityTitle: "Curiosity Quests",
+        dreamTitle: "🌙 Dream Theater",
+        dreamWeave: "🌙 Weave Dream",
+        dreamWeaving: "🌙 Weaving...",
+        dreamEmpty: "No dream woven yet.",
+        personaTitle: "⏳ Persona Time Travel",
+        personaApply: "Travel",
+        personaToday: "Today",
+        mortalTitle: "Interoception & Self-Critique",
+        otherMindsTitle: "Other Minds (Empathy)",
+      },
+      tr: {
+        langBtn: "EN",
+        langTitle: "Switch to English",
+        welcome: "Merhaba dostum. Zihnim uyanık ve seni tüm dikkatimle dinliyorum. Bana dilediğin her şeyi sorabilir ya da sadece sessizce yüzümü izleyebilirsin.",
+        chatPlaceholder: "SOMA ile konuş (örn. Bilinç nedir?)...",
+        send: "Gönder",
+        exportTitle: "Sohbeti dışa aktar (.md)",
+        clearTitle: "Sohbeti temizle",
+        settings: "⚙ Ayarlar",
+        settingsTitle: "Tüm İnce Ayarlar Sekmesini Aç",
+        hudTab: "🧠 Felsefe & Nöral",
+        observatory: "📊 Gözlemevi",
+        observatoryTitle: "SOMA Olgunlaşma Gözlemevini Aç",
+        voiceOn: "Ses: Açık",
+        voiceOff: "Ses: Kapalı",
+        mic: "Mikrofon",
+        micListening: "Dinliyor...",
+        ready: "Hazır",
+        traceTitle: "🔍 Düşünce Mikroskobu",
+        traceTurnPrefix: "🔍 Düşünce Mikroskobu · Tur #",
+        traceLabel: "Düşünce mikroskobu",
+        traceCloseLabel: "Düşünce mikroskobunu kapat",
+        curiosityTitle: "Merak Listesi",
+        dreamTitle: "🌙 Rüya Tiyatrosu",
+        dreamWeave: "🌙 Rüya Ör",
+        dreamWeaving: "🌙 Örülüyor...",
+        dreamEmpty: "Henüz rüya örülmedi.",
+        personaTitle: "⏳ Kişilik Zaman Yolculuğu",
+        personaApply: "Döneme Geç",
+        personaToday: "Bugün",
+        personaReset: "Bugüne Dön",
+        mortalTitle: "İç-Duyum & Öz-Eleştiri",
+        otherMindsTitle: "Öteki Zihinler (Empati)",
+      },
+    };
+    const trText = (key) => (I18N[somaLang] && I18N[somaLang][key]) || I18N.en[key] || "";
+
+    function applyLang(lang) {
+      somaLang = lang === "tr" ? "tr" : "en";
+      localStorage.setItem("soma_lang", somaLang);
+      document.documentElement.lang = somaLang;
+      const d = I18N[somaLang];
+      const setTxt = (sel, txt) => { const el = document.querySelector(sel); if (el) el.textContent = txt; };
+      if (langToggleBtn) {
+        langToggleBtn.textContent = d.langBtn;
+        langToggleBtn.title = d.langTitle;
+      }
+      setTxt('#chatLog .msg.soma[data-i18n-welcome="1"]', d.welcome);
+      if (chatInput) chatInput.placeholder = d.chatPlaceholder;
+      setTxt("#sendBtn", d.send);
+      const expBtn = document.getElementById("exportChatBtn");
+      if (expBtn) expBtn.title = d.exportTitle;
+      const clrBtn = document.getElementById("clearChatBtn");
+      if (clrBtn) clrBtn.title = d.clearTitle;
+      const bpTgl = document.getElementById("bpToggle");
+      if (bpTgl) { bpTgl.textContent = d.settings; bpTgl.title = d.settingsTitle; }
+      setTxt("#tabBtnSettings", d.settings);
+      setTxt("#tabBtnHud", d.hudTab);
+      const obsLink = document.querySelector(".nav-obs-link");
+      if (obsLink) { obsLink.textContent = d.observatory; obsLink.title = d.observatoryTitle; }
+      if (ttsToggle) ttsToggle.textContent = ttsEnabled ? d.voiceOn : d.voiceOff;
+      if (micBtn && !micBtn.classList.contains("active")) micBtn.textContent = d.mic;
+      const stEl = document.getElementById("statusText");
+      if (stEl && (stEl.textContent === "Hazır" || stEl.textContent === "Ready")) stEl.textContent = d.ready;
+      const tdEl = document.getElementById("traceDrawer");
+      if (tdEl) tdEl.setAttribute("aria-label", d.traceLabel);
+      setTxt("#traceDrawerTitle", d.traceTitle);
+      const tcEl = document.getElementById("traceCloseBtn");
+      if (tcEl) tcEl.setAttribute("aria-label", d.traceCloseLabel);
+      document.querySelectorAll(".trace-btn").forEach((b) => {
+        b.setAttribute("aria-label", d.traceLabel);
+        b.title = d.traceLabel;
+      });
+      setTxt("#curiosityCard .hud-label span:first-child", d.curiosityTitle);
+      setTxt("#dreamTheaterCard .hud-label span:first-child", d.dreamTitle);
+      const dwBtn = document.getElementById("dreamWeaveBtn");
+      if (dwBtn && !dwBtn.disabled) dwBtn.textContent = d.dreamWeave;
+      const dtEl = document.getElementById("dreamTitle");
+      if (dtEl && (dtEl.textContent === I18N.tr.dreamEmpty || dtEl.textContent === I18N.en.dreamEmpty)) {
+        dtEl.textContent = d.dreamEmpty;
+      }
+      setTxt("#personaHistoryCard .hud-label span:first-child", d.personaTitle);
+      setTxt("#personaApplyBtn", d.personaApply);
+      setTxt("#personaResetBtn", d.personaReset || d.personaToday);
+      const eraEl = document.getElementById("personaEraBadge");
+      if (eraEl && (eraEl.textContent === I18N.tr.personaToday || eraEl.textContent === I18N.en.personaToday)) {
+        eraEl.textContent = d.personaToday;
+      }
+      setTxt("#mortalCard .hud-label span:first-child", d.mortalTitle);
+      const omEl = document.getElementById("otherMood");
+      if (omEl && omEl.previousElementSibling) omEl.previousElementSibling.textContent = d.otherMindsTitle;
+    }
+
+    if (langToggleBtn) {
+      langToggleBtn.addEventListener("click", () => applyLang(somaLang === "en" ? "tr" : "en"));
+    }
+
+    let latestState = null;
+    let pointerOffset = { x: 0, y: 0 };
+    let ttsEnabled = true;
+    let appSettings = {
+      temperature: 0.72,
+      max_tokens: 280,
+      num_ctx: 4096,
+      history_turns: 6,
+      custom_persona: "",
+      ollama_url: "http://127.0.0.1:11434",
+      tts_enabled: true,
+      tts_voice: "tr-TR-EmelNeural",
+      tts_rate_pct: -4,
+      tts_pitch_hz: -3,
+      face_motion_scale: 1.0,
+      portrait_zoom: 0.95,
+      lip_sync_scale: 1.0,
+      blink_interval_s: 3.5,
+      base_smile: 0.08,
+      eye_follow_mouse: true,
+      tick_hz: 10,
+      plasticity_rate: 1.0,
+      forced_stance: "auto",
+    };
+    let isSpeakingClient = false;
+    let speechAmplitude = 0.0;
+    let activeAudio = null;
+    let activeWordTimeline = [];
+    let audioCtx = null;
+    let audioAnalyser = null;
+    let audioData = null;
+    let ws = null;
+
+    canvas.addEventListener("mousemove", (ev) => {
+      const rect = canvas.getBoundingClientRect();
+      pointerOffset.x = ((ev.clientX - rect.left) / rect.width - 0.5) * 2.0;
+      pointerOffset.y = ((ev.clientY - rect.top) / rect.height - 0.5) * 2.0;
+    });
+
+    canvas.addEventListener("mouseleave", () => {
+      pointerOffset = { x: 0, y: 0 };
+    });
+
+    ttsToggle.addEventListener("click", () => {
+      ttsEnabled = !ttsEnabled;
+      appSettings.tts_enabled = ttsEnabled;
+      ttsToggle.classList.toggle("active", ttsEnabled);
+      ttsToggle.textContent = ttsEnabled ? trText("voiceOn") : trText("voiceOff");
+      fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tts_enabled: ttsEnabled }),
+      }).catch(() => {});
+      if (!ttsEnabled) {
+        resetSpeechQueue();
+      }
+    });
+
+    function paintMoodRing() {
+      if (!latestState || !wrapEl) return;
+      const h = latestState.philosophy?.homeostasis || { curiosity: 0, warmth: 0, calm: 0, cognitive_load: 0 };
+      const avg = (h.curiosity + h.warmth + h.calm) / 3;
+      if (avg < 0.33) {
+        wrapEl.style.boxShadow = "inset 0 0 24px rgba(52, 211, 153, 0.10)";
+      } else if (avg < 0.66) {
+        wrapEl.style.boxShadow = "inset 0 0 24px rgba(56, 189, 248, 0.12)";
+      } else {
+        wrapEl.style.boxShadow = "inset 0 0 24px rgba(167, 139, 250, 0.12)";
+      }
+    }
+
+    function renderChatRichText(text) {
+      const esc = String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+      return esc
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, "$1<em>$2</em>")
+        .replace(/\n/g, "<br>");
+    }
+
+    window._somaThinking = false;
+    window._userTypingUntil = 0;
+
+    function attachTraceControl(bubble, meta, turn) {
+      const hasTurn = turn !== undefined && turn !== null && Number.isFinite(Number(turn));
+      if (!meta && !hasTurn) return;
+      if (hasTurn) bubble.dataset.turn = String(Number(turn));
+      const foot = document.createElement("div");
+      foot.className = "msg-foot";
+      const sub = document.createElement("div");
+      sub.className = "msg-meta";
+      if (meta) sub.textContent = meta;
+      foot.appendChild(sub);
+      if (hasTurn) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "trace-btn";
+        btn.textContent = "🔍";
+        btn.setAttribute("aria-label", trText("traceLabel"));
+        btn.title = trText("traceLabel");
+        btn.addEventListener("click", () => openCognitionTrace(Number(turn)));
+        foot.appendChild(btn);
+      }
+      bubble.appendChild(foot);
+    }
+
+    function appendChatMessage(role, text, meta = "", turn = null) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      const body = document.createElement("span");
+      body.innerHTML = renderChatRichText(text);
+      div.appendChild(body);
+      attachTraceControl(div, meta, role === "soma" ? turn : null);
+      chatLog.appendChild(div);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    async function exportChat() {
+      const msgs = chatLog.querySelectorAll(".msg");
+      let md = "# SOMA MIND Sohbet Kaydı\n\n";
+      const items = [];
+      const cleanField = (v) => String(v ?? "").replace(/[<>`]/g, "").replace(/[\r\n]+/g, " ").trim() || "—";
+      const fmtNum = (v) => (v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v)) ? Number(v).toFixed(2) : "—");
+      for (const m of msgs) {
+        const isSoma = m.classList.contains("soma");
+        const role = m.classList.contains("user") ? "Kullanıcı" : (isSoma ? "Soma" : "Sistem");
+        const clone = m.cloneNode(true);
+        clone.querySelectorAll(".msg-meta, .msg-foot, .trace-btn").forEach(el => el.remove());
+        const text = clone.textContent.trim();
+        if (text) {
+          md += `> **[${role}]** ${text}\n\n`;
+          items.push({ role, text });
+          const turnNum = isSoma && m.dataset.turn ? Number(m.dataset.turn) : NaN;
+          if (Number.isFinite(turnNum)) {
+            try {
+              const trRes = await fetch(`/api/cognition/trace/${encodeURIComponent(turnNum)}`);
+              if (trRes.ok) {
+                const trData = await trRes.json();
+                const tr = trData && trData.ok ? trData.trace : null;
+                if (tr) {
+                  const att = tr.attention || {};
+                  const ai = tr.active_inference || {};
+                  const winners = Array.isArray(tr.winners) && tr.winners.length
+                    ? tr.winners.map(w => typeof w === "string"
+                        ? `\`${cleanField(w)}\``
+                        : `\`${cleanField(w?.tag || w?.source || "aday")} (${fmtNum(w?.salience)})\``).join(", ")
+                    : "—";
+                  const policy = cleanField(ai.selected_action || ai.policy);
+                  const uncert = fmtNum(ai.epistemic_uncertainty ?? ai.uncertainty);
+                  const fe = fmtNum(ai.free_energy);
+                  const summary = cleanField(tr.moment_summary);
+                  md += `<details>\n<summary>🔍 Düşünce Mikroskobu (Tur #${turnNum})</summary>\n\n`
+                    + `- **AST:** tahmin \`${cleanField(att.predicted_cortex)}\` → gerçek \`${cleanField(att.actual_cortex)}\` · hata \`${fmtNum(att.prediction_error)}\` · tutarlılık \`${fmtNum(att.self_coherence)}\`\n`
+                    + `- **Active Inference:** politika \`${policy}\` · belirsizlik \`${uncert}\` · serbest enerji \`${fe}\`\n`
+                    + `- **GWT Kazananlar:** ${winners}\n`
+                    + `- **Bilinç Anı:** ${summary}\n\n</details>\n\n`;
+                }
+              }
+            } catch (_) {}
+          }
+        }
+      }
+      let savedName = "soma_chat.md";
+      let savedPath = "";
+      try {
+        const res = await fetch("/api/export_chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ markdown: md, messages: items }),
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          savedName = data.filename || savedName;
+          savedPath = data.path || "";
+          if (data.markdown) md = data.markdown;
+        }
+      } catch (_) {}
+
+      const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = savedName;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        a.remove();
+        URL.revokeObjectURL(url);
+      }, 1500);
+      const statusEl = document.getElementById("statusText");
+      if (statusEl) {
+        statusEl.textContent = savedPath ? `Kaydedildi: ${savedName}` : "Sohbet dışa aktarıldı";
+        setTimeout(() => { if (statusEl.textContent.startsWith("Kaydedildi")) statusEl.textContent = "Hazır"; }, 4000);
+      }
+      if (savedPath) setSaveStatus(`✓ Sohbet kaydedildi: ${savedPath}`, true);
+    }
+
+    function sampleSpeechAmplitude() {
+      if (!isSpeakingClient || !audioAnalyser || !audioData) return 0.0;
+      audioAnalyser.getByteTimeDomainData(audioData);
+      let sum = 0.0;
+      for (let i = 0; i < audioData.length; i++) {
+        const v = (audioData[i] - 128) / 128.0;
+        sum += v * v;
+      }
+      const rms = Math.sqrt(sum / audioData.length);
+      return Math.min(1.0, rms * 4.2);
+    }
+
+    function sampleTurkishVisemes() {
+      const zero = { aaa: 0, eee: 0, woo: 0, lip_closed: 0, mouth_open: 0 };
+      if (!isSpeakingClient || !activeAudio) return zero;
+      const amp = sampleSpeechAmplitude();
+      const nowMs = (activeAudio.currentTime || 0) * 1000.0;
+
+      // Find active Turkish word from exact edge-tts WordBoundary timeline
+      let activeWord = null;
+      for (let i = 0; i < activeWordTimeline.length; i++) {
+        const w = activeWordTimeline[i];
+        if (nowMs >= w.start_ms - 25 && nowMs <= w.start_ms + w.duration_ms + 35) {
+          activeWord = w;
+          break;
+        }
+      }
+      if (!activeWord || !activeWord.text) {
+        return { aaa: amp * 0.25, eee: 0, woo: 0, lip_closed: amp < 0.05 ? 0.5 : 0, mouth_open: amp * 0.28 };
+      }
+
+      // Clean Turkish letters and interpolate current phoneme across word duration
+      const letters = activeWord.text.toLocaleLowerCase("tr-TR").replace(/[^a-zçğıöşü]/g, "");
+      if (!letters.length) return zero;
+      const prog = Math.max(0, Math.min(0.999, (nowMs - activeWord.start_ms) / Math.max(40, activeWord.duration_ms)));
+      const ch = letters[Math.floor(prog * letters.length)];
+      const gain = Math.max(0.45, Math.min(1.0, 0.35 + amp * 0.85));
+
+      // Bilabial stops: lips firmly pressed closed
+      if ("mbp".includes(ch)) {
+        return { aaa: 0, eee: 0, woo: 0, lip_closed: 0.92, mouth_open: 0.0 };
+      }
+      // Rounded vowels & labiodentals: pursed rounded mouth
+      if ("oöuüvf".includes(ch)) {
+        return { aaa: 0.22 * gain, eee: 0, woo: 0.92 * gain, lip_closed: 0, mouth_open: 0.34 * gain };
+      }
+      // Spread vowels & sibilants: horizontal stretched lips
+      if ("eiıysşzçc".includes(ch)) {
+        return { aaa: 0.28 * gain, eee: 0.90 * gain, woo: 0, lip_closed: 0, mouth_open: 0.36 * gain };
+      }
+      // Open vowel 'a'
+      if (ch === "a") {
+        return { aaa: 0.92 * gain, eee: 0.14 * gain, woo: 0, lip_closed: 0, mouth_open: 0.78 * gain };
+      }
+      // Consonants (d, t, n, l, r, k, g, ğ, h, j)
+      return { aaa: 0.42 * gain, eee: 0.32 * gain, woo: 0.12 * gain, lip_closed: 0, mouth_open: 0.38 * gain };
+    }
+
+    let ttsQueue = [];
+    let ttsPlaying = false;
+    let ttsGeneration = 0;
+
+    function resetSpeechQueue() {
+      ttsGeneration++;
+      ttsQueue = [];
+      ttsPlaying = false;
+      if (activeAudio) {
+        try { activeAudio.pause(); activeAudio = null; } catch (_) {}
+      }
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      isSpeakingClient = false;
+      speechAmplitude = 0.0;
+      activeWordTimeline = [];
+    }
+
+    function enqueueTurkishSentence(sentence) {
+      if (!ttsEnabled || !sentence || !sentence.trim()) return;
+      const gen = ttsGeneration;
+      const cue = (latestState && latestState.motor_cue) || {};
+      const rPct = Math.max(-40, Math.min(40, Math.round(Number(appSettings.tts_rate_pct ?? -4) + Number(cue.tts_rate_delta || 0))));
+      const pHz = Math.max(-25, Math.min(25, Math.round(Number(appSettings.tts_pitch_hz ?? -3) + Number(cue.tts_pitch_delta || 0))));
+      const rateStr = `${rPct >= 0 ? "+" : ""}${rPct}%`;
+      const pitchStr = `${pHz >= 0 ? "+" : ""}${pHz}Hz`;
+      const voiceStr = appSettings.tts_voice || "tr-TR-EmelNeural";
+      // Start fetching TTS MP3 + WordBoundary timestamps immediately in parallel!
+      const fetchPromise = fetch("/api/tts_timed", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: sentence.trim(), voice: voiceStr, rate: rateStr, pitch: pitchStr }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
+      ttsQueue.push({ gen, sentence: sentence.trim(), fetchPromise });
+      if (!ttsPlaying) drainTtsQueue();
+    }
+
+    async function drainTtsQueue() {
+      if (ttsPlaying) return;
+      ttsPlaying = true;
+      while (ttsQueue.length > 0) {
+        const item = ttsQueue.shift();
+        if (item.gen !== ttsGeneration || !ttsEnabled) continue;
+        const data = await item.fetchPromise;
+        if (item.gen !== ttsGeneration || !ttsEnabled) continue;
+        if (!data || !data.audio_b64) continue;
+
+        await new Promise(async (resolve) => {
+          try {
+            activeWordTimeline = Array.isArray(data.words) ? data.words : [];
+            const binStr = atob(data.audio_b64);
+            const bytes = new Uint8Array(binStr.length);
+            for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+            const blob = new Blob([bytes], { type: "audio/mpeg" });
+            const url = URL.createObjectURL(blob);
+            const audio = new Audio(url);
+            activeAudio = audio;
+
+            let mediaSrc = null;
+            let localAnalyser = null;
+            try {
+              if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+              if (audioCtx.state === "suspended") await audioCtx.resume();
+              mediaSrc = audioCtx.createMediaElementSource(audio);
+              localAnalyser = audioCtx.createAnalyser();
+              localAnalyser.fftSize = 256;
+              audioData = new Uint8Array(localAnalyser.fftSize);
+              mediaSrc.connect(localAnalyser);
+              localAnalyser.connect(audioCtx.destination);
+              audioAnalyser = localAnalyser;
+            } catch (_) {
+              audioAnalyser = null;
+            }
+
+            const done = () => {
+              try { if (mediaSrc) mediaSrc.disconnect(); } catch (_) {}
+              try { if (localAnalyser) localAnalyser.disconnect(); } catch (_) {}
+              URL.revokeObjectURL(url);
+              resolve();
+            };
+            audio.onplay = () => { isSpeakingClient = true; };
+            audio.onended = done;
+            audio.onerror = done;
+            await audio.play();
+          } catch (_) {
+            resolve();
+          }
+        });
+      }
+      isSpeakingClient = false;
+      speechAmplitude = 0.0;
+      activeWordTimeline = [];
+      ttsPlaying = false;
+    }
+
+    async function speakTurkishReply(text) {
+      resetSpeechQueue();
+      enqueueTurkishSentence(text);
+    }
+
+    function toggleSpeechInput() {
+      const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Rec) {
+        appendChatMessage("soma", "Tarayıcın konuşma tanımayı desteklemiyor; yazarak devam edebilirsin.");
+        return;
+      }
+      const recognition = new Rec();
+      recognition.lang = somaLang === "tr" ? "tr-TR" : "en-US";
+      recognition.interimResults = false;
+      micBtn.classList.add("active");
+      micBtn.textContent = trText("micListening");
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        chatInput.value = transcript;
+        sendChatMessage(transcript);
+      };
+      recognition.onerror = () => {
+        micBtn.classList.remove("active");
+        micBtn.textContent = trText("mic");
+      };
+      recognition.onend = () => {
+        micBtn.classList.remove("active");
+        micBtn.textContent = trText("mic");
+      };
+      recognition.start();
+    }
+
+    micBtn.addEventListener("click", toggleSpeechInput);
+
+    function renderPhilosophyHud(state) {
+      if (!state) return;
+      const t = state.telemetry;
+      const p = state.philosophy;
+
+      document.getElementById("sourceBadge").textContent = `SOMA NÖRAL AĞ · ${state.neuron_count.toLocaleString("tr-TR")} nöron`;
+      document.getElementById("tickLabel").textContent = `Tick ${t.tick}`;
+      document.getElementById("firingLabel").textContent = `Ateşleme: ${t.firing_rate.toFixed(3)}`;
+      document.getElementById("decayLabel").textContent = `Sinaptik Uyum: %${t.fly_decay_pct.toFixed(1)}`;
+      document.getElementById("flyDecayVal").textContent = `%${t.fly_decay_pct.toFixed(1)}`;
+      document.getElementById("flyDecayBar").style.width = `${Math.min(100, t.fly_decay_pct)}%`;
+      document.getElementById("brainCounts").textContent = `Nöron: ${state.neuron_count.toLocaleString("tr-TR")} | Sinaps: ${state.synapse_count.toLocaleString("tr-TR")}`;
+      if (t.cortex_activity && Object.keys(t.cortex_activity).length) {
+        const cx = t.cortex_activity;
+        document.getElementById("cortexSummary").textContent =
+          `Kavram ${(cx.concept_reservoir || 0).toFixed(2)} · Bellek ${(cx.working_memory || 0).toFixed(2)} · Kimlik ${(cx.episodic_identity || 0).toFixed(2)} · Empati ${(cx.mirror_empathy || 0).toFixed(2)} · Yaratıcılık ${(cx.creativity_hub || 0).toFixed(2)}`;
+      }
+      if (t.neurotransmitters && Object.keys(t.neurotransmitters).length) {
+        const nt = t.neurotransmitters;
+        document.getElementById("ntSummary").textContent =
+          `Dopamin ${(nt.dopamine || 0).toFixed(2)} · Serotonin ${(nt.serotonin || 0).toFixed(2)} · GABA ${(nt.gaba || 0).toFixed(2)} · ACH ${(nt.acetylcholine || 0).toFixed(2)}`;
+      }
+
+      document.getElementById("cogitoThought").textContent = p.cogito.thought;
+      document.getElementById("cogitoSalience").textContent = p.cogito.salience.toFixed(2);
+
+      document.getElementById("theseusDrift").textContent = `Δ %${(p.theseus.identity_drift * 100).toFixed(1)}`;
+      document.getElementById("theseusSummary").textContent = p.theseus.self_summary;
+      document.getElementById("theseusMeta").textContent =
+        `Tur: ${p.theseus.turn_count} | Anı: ${p.theseus.memory_count} | İnanç: ${p.theseus.belief_count || 0}`;
+
+      const probs = p.schrodinger.probs;
+      const d = Math.round((probs.derin || 0) * 100);
+      const n = Math.round((probs.neseli || 0) * 100);
+      const s = Math.round((probs.sefkatli || 0) * 100);
+      document.getElementById("schrodingerCollapsed").textContent = p.schrodinger.collapsed;
+      document.getElementById("schrodingerEntropy").textContent = `Entropi: ${p.schrodinger.entropy.toFixed(3)}`;
+      document.getElementById("probDerin").textContent = `${d}%`;
+      document.getElementById("barDerin").style.width = `${d}%`;
+      document.getElementById("probNeseli").textContent = `${n}%`;
+      document.getElementById("barNeseli").style.width = `${n}%`;
+      document.getElementById("probSefkatli").textContent = `${s}%`;
+      document.getElementById("barSefkatli").style.width = `${s}%`;
+
+      const h = p.homeostasis;
+      document.getElementById("valCuriosity").textContent = h.curiosity.toFixed(2);
+      document.getElementById("barCuriosity").style.width = `${h.curiosity * 100}%`;
+      document.getElementById("valWarmth").textContent = h.warmth.toFixed(2);
+      document.getElementById("barWarmth").style.width = `${h.warmth * 100}%`;
+      document.getElementById("valCalm").textContent = h.calm.toFixed(2);
+      document.getElementById("barCalm").style.width = `${h.calm * 100}%`;
+      document.getElementById("valLoad").textContent = h.cognitive_load.toFixed(2);
+      document.getElementById("barLoad").style.width = `${h.cognitive_load * 100}%`;
+
+      if (p.qualia) {
+        document.getElementById("qualiaLabel").textContent = p.qualia.felt_label;
+        document.getElementById("qualiaSig").textContent = p.qualia.somatic_signature;
+        const padEl = document.getElementById("qualiaPad");
+        if (padEl) {
+          const pl = Number(h.pleasure ?? 0).toFixed(2);
+          const ar = Number(h.arousal ?? 0).toFixed(2);
+          const dm = Number(h.dominance ?? 0).toFixed(2);
+          const ft = Number(h.fatigue ?? 0).toFixed(2);
+          const rw = Number(p.qualia.last_reward ?? 0).toFixed(2);
+          padEl.textContent = `PAD: P ${pl} · A ${ar} · D ${dm} · Yorgunluk ${ft} | Ödül ${rw}`;
+        }
+      }
+      if (p.other_minds) {
+        document.getElementById("otherMood").textContent = `${p.other_minds.user_mood} · ${p.other_minds.inferred_need}`;
+        document.getElementById("otherMeta").textContent = `Empati: ${p.other_minds.empathy_score.toFixed(2)} | Değerlik: ${p.other_minds.user_valence.toFixed(2)}`;
+      }
+      if (p.dasein) {
+        document.getElementById("daseinDreams").textContent = `Rüya: ${p.dasein.dream_cycles}`;
+        document.getElementById("daseinNote").textContent = p.dasein.temporal_note;
+        const ddEl = document.getElementById("daseinDreamDetail");
+        if (ddEl) {
+          const parts = [];
+          if (p.dasein.last_dream_insight) parts.push(`İçgörü: ${p.dasein.last_dream_insight}`);
+          if (p.dasein.open_question) parts.push(`Soru: ${p.dasein.open_question}`);
+          ddEl.textContent = parts.join(" · ");
+        }
+      }
+      if (p.godel) {
+        document.getElementById("godelCap").textContent = `Güven ≤ %${Math.round(p.godel.confidence_cap * 100)}`;
+        document.getElementById("godelNote").textContent = p.godel.self_doubt_note;
+        const gtEl = document.getElementById("godelTension");
+        if (gtEl) {
+          gtEl.textContent = p.godel.contradiction_detected && p.godel.contradiction_note
+            ? `⚡ ${p.godel.contradiction_note}`
+            : "";
+        }
+      }
+      if (p.self_model) {
+        const sm = p.self_model;
+        document.getElementById("selfClock").textContent = `${sm.clock_str} · ${sm.time_of_day}`;
+        document.getElementById("selfBelief").textContent = sm.existential_mode
+          ? `Tez: ${sm.thesis}`
+          : sm.self_belief;
+        document.getElementById("selfConcepts").textContent =
+          sm.active_concepts && sm.active_concepts.length
+            ? `Kavram Engramı: ${sm.active_concepts.join(" · ")}`
+            : "Kavram Engramı: dingin";
+      }
+      paintMoodRing();
+      renderCuriosityHud(state.curiosity);
+      renderDreamTheaterHud(state.dream_theater);
+      renderPersonaHistoryHud(state.persona_history);
+      renderMirrorEmpathyHud(state.mirror_empathy);
+      renderMortalHud(state.mortal, state.mirror_audit);
+    }
+
+    let _lastDreamJson = null;
+    function renderDreamTheaterHud(dt) {
+      const card = document.getElementById("dreamTheaterCard");
+      if (!card) return;
+      const key = dt ? JSON.stringify(dt) : "";
+      if (key === _lastDreamJson) return;
+      _lastDreamJson = key;
+
+      const countEl = document.getElementById("dreamCountBadge");
+      const titleEl = document.getElementById("dreamTitle");
+      const narEl = document.getElementById("dreamNarrative");
+      const srcEl = document.getElementById("dreamSources");
+      const count = dt ? Number(dt.count || 0) : 0;
+      const latest = dt && dt.latest ? dt.latest : null;
+
+      if (countEl) countEl.textContent = `${count} rüya`;
+      if (!latest) {
+        if (titleEl) titleEl.textContent = trText("dreamEmpty");
+        if (narEl) narEl.textContent = "";
+        if (srcEl) srcEl.textContent = "";
+        return;
+      }
+      if (titleEl) {
+        const tsPart = latest.ts ? ` · ${String(latest.ts).slice(0, 16).replace("T", " ")}` : "";
+        titleEl.textContent = `${latest.title || "İsimsiz Rüya"}${tsPart}`;
+      }
+      if (narEl) narEl.textContent = String(latest.narrative || "");
+      if (srcEl) {
+        srcEl.textContent = "";
+        const memories = Array.isArray(latest.source_memories) ? latest.source_memories : [];
+        const motifs = Array.isArray(latest.motifs) ? latest.motifs : [];
+        for (const m of memories) {
+          const tag = document.createElement("span");
+          tag.className = "dream-tag";
+          tag.textContent = `#${String(m)}`;
+          srcEl.appendChild(tag);
+        }
+        for (const mf of motifs) {
+          const tag = document.createElement("span");
+          tag.className = "dream-tag";
+          tag.textContent = `✦ ${String(mf)}`;
+          srcEl.appendChild(tag);
+        }
+      }
+    }
+
+    const dreamWeaveBtn = document.getElementById("dreamWeaveBtn");
+    if (dreamWeaveBtn) {
+      dreamWeaveBtn.addEventListener("click", async () => {
+        dreamWeaveBtn.disabled = true;
+        dreamWeaveBtn.textContent = trText("dreamWeaving");
+        try {
+          const res = await fetch("/api/dreams/weave", { method: "POST" });
+          const data = await res.json();
+          if (res.ok && data && data.ok) {
+            if (data.state) {
+              latestState = data.state;
+              renderPhilosophyHud(latestState);
+            } else {
+              if (!latestState) latestState = {};
+              const prev = latestState.dream_theater || {};
+              latestState.dream_theater = {
+                ...prev,
+                count: Number(prev.count || 0) + 1,
+                latest: data.episode || prev.latest || null,
+              };
+              _lastDreamJson = null;
+              renderDreamTheaterHud(latestState.dream_theater);
+            }
+          }
+        } catch (err) {
+          console.error("Rüya örme hatası:", err);
+        } finally {
+          dreamWeaveBtn.disabled = false;
+          dreamWeaveBtn.textContent = trText("dreamWeave");
+        }
+      });
+    }
+
+    let _lastPersonaJson = null;
+    let _personaHistoryList = [];
+    let _personaDiffSummary = "";
+    let _personaSelectedIdx = 0;
+
+    function paintPersonaSelection(idx) {
+      const dayEl = document.getElementById("personaDayInfo");
+      const beliefEl = document.getElementById("personaBeliefInfo");
+      const diffEl = document.getElementById("personaDiffInfo");
+      if (!_personaHistoryList.length) {
+        if (dayEl) dayEl.textContent = "Henüz günlük kayıt yok.";
+        if (beliefEl) beliefEl.textContent = "";
+        if (diffEl) diffEl.textContent = _personaDiffSummary ? `Değişim: ${_personaDiffSummary}` : "";
+        return;
+      }
+      const safeIdx = Math.max(0, Math.min(_personaHistoryList.length - 1, Number(idx) || 0));
+      const item = _personaHistoryList[safeIdx] || {};
+      if (dayEl) {
+        const turns = item.turn_count != null ? ` · ${item.turn_count} tur` : "";
+        dayEl.textContent = `${item.day_key || "-"} · ${item.dominant_cortex || "-"} · ${item.mood || "-"}${turns}`;
+      }
+      if (beliefEl) beliefEl.textContent = item.self_belief ? String(item.self_belief) : "";
+      if (diffEl) diffEl.textContent = _personaDiffSummary ? `Değişim: ${_personaDiffSummary}` : "";
+    }
+
+    function renderPersonaHistoryHud(ph) {
+      const card = document.getElementById("personaHistoryCard");
+      if (!card) return;
+      const key = ph ? JSON.stringify(ph) : "";
+      if (key === _lastPersonaJson) return;
+      _lastPersonaJson = key;
+
+      const history = ph && Array.isArray(ph.history) ? ph.history : [];
+      _personaHistoryList = history;
+      _personaDiffSummary = ph && ph.latest_diff && ph.latest_diff.summary_tr ? String(ph.latest_diff.summary_tr) : "";
+      const activeEra = ph && ph.active_era ? String(ph.active_era) : null;
+
+      const eraBadge = document.getElementById("personaEraBadge");
+      if (eraBadge) eraBadge.textContent = activeEra ? `${somaLang === "tr" ? "Dönem" : "Era"}: ${activeEra}` : trText("personaToday");
+
+      const rangeEl = document.getElementById("personaRange");
+      const applyBtn = document.getElementById("personaApplyBtn");
+      const resetBtn = document.getElementById("personaResetBtn");
+      if (rangeEl) {
+        rangeEl.min = "0";
+        rangeEl.max = String(Math.max(0, history.length - 1));
+        rangeEl.disabled = history.length === 0;
+        let nextIdx = _personaSelectedIdx;
+        if (activeEra) {
+          const found = history.findIndex((h) => h && h.day_key === activeEra);
+          if (found >= 0) nextIdx = found;
+        } else if (nextIdx >= history.length) {
+          nextIdx = Math.max(0, history.length - 1);
+        }
+        _personaSelectedIdx = Math.max(0, Math.min(Math.max(0, history.length - 1), nextIdx));
+        rangeEl.value = String(_personaSelectedIdx);
+      }
+      if (applyBtn) applyBtn.disabled = history.length === 0;
+      if (resetBtn) resetBtn.classList.toggle("active", !activeEra);
+      paintPersonaSelection(_personaSelectedIdx);
+    }
+
+    async function postPersonaEra(dayKey) {
+      const applyBtn = document.getElementById("personaApplyBtn");
+      const resetBtn = document.getElementById("personaResetBtn");
+      if (applyBtn) applyBtn.disabled = true;
+      if (resetBtn) resetBtn.disabled = true;
+      try {
+        const res = await fetch("/api/persona/era", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ day_key: dayKey }),
+        });
+        const data = await res.json();
+        if (res.ok && data) {
+          if (data.state) {
+            latestState = data.state;
+            renderPhilosophyHud(latestState);
+          } else {
+            if (!latestState) latestState = {};
+            latestState.persona_history = {
+              ...(latestState.persona_history || {}),
+              active_era: dayKey,
+            };
+            _lastPersonaJson = null;
+            renderPersonaHistoryHud(latestState.persona_history);
+          }
+        }
+      } catch (err) {
+        console.error("Dönem geçiş hatası:", err);
+      } finally {
+        if (applyBtn) applyBtn.disabled = _personaHistoryList.length === 0;
+        if (resetBtn) resetBtn.disabled = false;
+      }
+    }
+
+    const personaRangeEl = document.getElementById("personaRange");
+    if (personaRangeEl) {
+      personaRangeEl.addEventListener("input", () => {
+        _personaSelectedIdx = Number(personaRangeEl.value || 0);
+        paintPersonaSelection(_personaSelectedIdx);
+      });
+    }
+    const personaApplyBtn = document.getElementById("personaApplyBtn");
+    if (personaApplyBtn) {
+      personaApplyBtn.addEventListener("click", () => {
+        const item = _personaHistoryList[_personaSelectedIdx];
+        if (item && item.day_key) postPersonaEra(String(item.day_key));
+      });
+    }
+    const personaResetBtn = document.getElementById("personaResetBtn");
+    if (personaResetBtn) {
+      personaResetBtn.addEventListener("click", () => postPersonaEra(null));
+    }
+
+    let _lastMirrorJson = null;
+    function renderMirrorEmpathyHud(empathy) {
+      const badge = document.getElementById("mirrorEmpathyBadge");
+      if (!badge) return;
+      const key = empathy ? JSON.stringify(empathy) : "";
+      if (key === _lastMirrorJson) return;
+      _lastMirrorJson = key;
+
+      if (!empathy) {
+        badge.textContent = "nötr · %0";
+        badge.style.borderColor = "";
+        return;
+      }
+      const mood = String(empathy.mood || "nötr");
+      const intensity = Math.max(0, Math.min(1, Number(empathy.intensity || 0)));
+      badge.textContent = `${mood} · %${Math.round(intensity * 100)}`;
+      const tint = typeof empathy.glow_tint === "string" ? empathy.glow_tint.trim() : "";
+      badge.style.borderColor = /^#[0-9a-fA-F]{3,8}$/.test(tint) ? tint : "";
+    }
+
+    let _lastMortalJson = null;
+    const _mortalModeLabels = {
+      balanced: "Dengeli",
+      exhausted_rest: "Dinlenme",
+      tension_protect: "Gerilim",
+      curious_seek: "Meraklı",
+    };
+    function _setMortalBar(valId, barId, raw) {
+      const v = Math.max(0, Math.min(1, Number(raw ?? 0) || 0));
+      const valEl = document.getElementById(valId);
+      const barEl = document.getElementById(barId);
+      if (valEl) valEl.textContent = `${Math.round(v * 100)}%`;
+      if (barEl) barEl.style.transform = `scaleX(${v.toFixed(3)})`;
+    }
+    function renderMortalHud(mortal, audit) {
+      const card = document.getElementById("mortalCard");
+      if (!card) return;
+      const key = (mortal || audit) ? JSON.stringify([mortal || null, audit || null]) : "";
+      if (key === _lastMortalJson) return;
+      _lastMortalJson = key;
+
+      if (!mortal && !audit) {
+        card.style.display = "none";
+        return;
+      }
+      card.style.display = "flex";
+
+      const m = mortal || {};
+      const mode = _mortalModeLabels[m.mode] ? m.mode : "balanced";
+      const badge = document.getElementById("mortalModeBadge");
+      if (badge) {
+        badge.textContent = _mortalModeLabels[mode];
+        badge.setAttribute("data-mode", mode);
+      }
+      _setMortalBar("mortalValEnergy", "mortalBarEnergy", m.metabolic_energy);
+      _setMortalBar("mortalValIntegrity", "mortalBarIntegrity", m.memory_integrity);
+      _setMortalBar("mortalValHunger", "mortalBarHunger", m.epistemic_hunger);
+      _setMortalBar("mortalValBond", "mortalBarBond", m.social_bond);
+
+      const precEl = document.getElementById("mortalPrecisionChip");
+      if (precEl) precEl.textContent = `Precision ${(Number(m.precision ?? 0) || 0).toFixed(2)}`;
+      const hw = m.hardware || {};
+      const hwEl = document.getElementById("mortalHwChip");
+      if (hwEl) {
+        const cpu = hw.cpu_pct != null ? `${Math.round(Number(hw.cpu_pct))}%` : "-";
+        const ram = hw.ram_pct != null ? `${Math.round(Number(hw.ram_pct))}%` : "-";
+        hwEl.textContent = `CPU ${cpu} · RAM ${ram}`;
+      }
+
+      const auditBox = document.getElementById("mortalAuditBox");
+      if (auditBox) {
+        if (!audit) {
+          auditBox.style.display = "none";
+        } else {
+          auditBox.style.display = "flex";
+          const honesty = Math.max(0, Math.min(1, Number(audit.honesty_score ?? 1) || 0));
+          const honEl = document.getElementById("mortalHonestyVal");
+          if (honEl) honEl.textContent = `%${Math.round(honesty * 100)}`;
+          const critEl = document.getElementById("mortalCritiqueText");
+          if (critEl) {
+            const text = audit.critique ? String(audit.critique).trim() : "";
+            critEl.textContent = text;
+            critEl.style.display = text ? "block" : "none";
+          }
+        }
+      }
+    }
+
+    let _lastCuriosityJson = null;
+    function renderCuriosityHud(curiosity) {
+      const card = document.getElementById("curiosityCard");
+      if (!card) return;
+      const key = curiosity ? JSON.stringify(curiosity) : "";
+      if (key === _lastCuriosityJson) return;
+      _lastCuriosityJson = key;
+
+      if (!curiosity) {
+        card.style.display = "none";
+        return;
+      }
+      card.style.display = "flex";
+
+      const quests = Array.isArray(curiosity.quests) ? curiosity.quests.slice(0, 3) : [];
+      const stats = curiosity.stats || {};
+      const openCount = Number(stats.open ?? quests.length);
+      const resolvedCount = Number(stats.resolved ?? 0);
+
+      const openEl = document.getElementById("curiosityOpenCount");
+      if (openEl) openEl.textContent = `${openCount} açık`;
+      const resEl = document.getElementById("curiosityResolved");
+      if (resEl) resEl.textContent = `Çözülen: ${resolvedCount}`;
+
+      const listEl = document.getElementById("curiosityList");
+      if (!listEl) return;
+      listEl.textContent = "";
+      if (!quests.length) {
+        const empty = document.createElement("div");
+        empty.className = "hud-sub";
+        empty.textContent = "Açık merak sorusu yok.";
+        listEl.appendChild(empty);
+        return;
+      }
+
+      const statusLabels = { open: "Bekliyor", asked: "Soruldu", resolved: "Çözüldü" };
+      for (const q of quests) {
+        const item = document.createElement("div");
+        item.className = "curiosity-item";
+
+        const top = document.createElement("div");
+        top.className = "curiosity-top";
+
+        const qText = document.createElement("span");
+        qText.className = "curiosity-q";
+        qText.textContent = String(q.question || "");
+
+        const st = String(q.status || "open");
+        const badge = document.createElement("span");
+        badge.className = `curiosity-badge${st === "asked" ? " asked" : ""}`;
+        badge.textContent = statusLabels[st] || st;
+
+        top.appendChild(qText);
+        top.appendChild(badge);
+
+        const pct = Math.max(0, Math.min(100, Math.round(Number(q.uncertainty || 0) * 100)));
+        const track = document.createElement("div");
+        track.className = "curiosity-track";
+        track.title = `Belirsizlik: %${pct}`;
+        const fill = document.createElement("div");
+        fill.className = "curiosity-fill";
+        fill.style.width = `${pct}%`;
+        track.appendChild(fill);
+
+        item.appendChild(top);
+        item.appendChild(track);
+        listEl.appendChild(item);
+      }
+    }
+
+    function drawNeuralFace(nowMs) {
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      ctx.clearRect(0, 0, w, h);
+
+      const face = latestState ? latestState.face : { blink: 0, pupil: 0.5, brow: 0.1, smile: 0.3, glow_hue: 205, energy: 0.4, mouth_open: 0 };
+      const nodes = latestState ? latestState.telemetry.active_nodes : [];
+      const hue = face.glow_hue || 205;
+
+      // Ambient halo
+      const halo = ctx.createRadialGradient(cx, cy, 20, cx, cy, 210);
+      halo.addColorStop(0, `hsla(${hue}, 85%, 56%, ${0.14 + face.energy * 0.14})`);
+      halo.addColorStop(1, "rgba(7, 10, 16, 0)");
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, w, h);
+
+      // Synaptic edges & active FlyWire neurons
+      ctx.lineWidth = 1;
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        const ax = cx + a.x * 165;
+        const ay = cy - a.y * 165;
+        if (i + 1 < nodes.length) {
+          const b = nodes[(i + 3) % nodes.length];
+          const bx = cx + b.x * 165;
+          const by = cy - b.y * 165;
+          ctx.strokeStyle = a.fired ? `hsla(${hue}, 95%, 68%, 0.45)` : "rgba(148, 163, 184, 0.12)";
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.stroke();
+        }
+        const roleColor = a.role === "sensory" ? "#38bdf8" : (a.role === "motor" ? "#34d399" : "#a78bfa");
+        ctx.fillStyle = a.fired ? "#ffffff" : roleColor;
+        ctx.beginPath();
+        ctx.arc(ax, ay, a.fired ? 4.2 : 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Stylized face silhouette ring
+      ctx.strokeStyle = `hsla(${hue}, 80%, 62%, 0.5)`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 6, 138 + Math.sin(nowMs * 0.0025) * 4, 166 + Math.sin(nowMs * 0.0025) * 4, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = `hsla(${hue}, 85%, 68%, 0.18)`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 6, 146, 174, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Eyes + pupils + blink
+      const eyeY = cy - 34;
+      const eyeDx = 54;
+      const eyeOpen = face.blink > 0.5 ? 0.12 : 1.0;
+      const lookX = pointerOffset.x * 7;
+      const lookY = pointerOffset.y * 5;
+
+      [-1, 1].forEach((side) => {
+        const ex = cx + side * eyeDx;
+        // Brow
+        ctx.strokeStyle = `hsla(${hue}, 90%, 74%, 0.85)`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(ex - 26, eyeY - 26 - face.brow * 10);
+        ctx.quadraticCurveTo(ex, eyeY - 34 - face.brow * 14, ex + 26, eyeY - 24 - face.brow * 6);
+        ctx.stroke();
+
+        // Eye socket
+        ctx.fillStyle = "#070a10";
+        ctx.strokeStyle = `hsla(${hue}, 85%, 66%, 0.9)`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(ex, eyeY, 24, 16 * eyeOpen, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        if (eyeOpen > 0.25) {
+          const pRad = 6 + face.pupil * 5;
+          ctx.fillStyle = `hsl(${hue}, 95%, 64%)`;
+          ctx.beginPath();
+          ctx.arc(ex + lookX, eyeY + lookY, pRad, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(ex + lookX - 2.5, eyeY + lookY - 2.5, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // Mouth & dynamic lip-sync
+      const mouthY = cy + 68;
+      const smileCurve = face.smile * 24;
+      const dynamicOpen = isSpeakingClient ? (6 + Math.abs(Math.sin(nowMs * 0.018)) * 16) : (face.mouth_open * 18);
+
+      ctx.strokeStyle = `hsla(${hue}, 90%, 72%, 0.95)`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - 42, mouthY);
+      ctx.quadraticCurveTo(cx, mouthY + smileCurve - dynamicOpen * 0.4, cx + 42, mouthY);
+      if (dynamicOpen > 1.5) {
+        ctx.quadraticCurveTo(cx, mouthY + smileCurve + dynamicOpen, cx - 42, mouthY);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
+        ctx.fill();
+      }
+      ctx.stroke();
+
+      requestAnimationFrame(drawNeuralFace);
+    }
+
+    async function loadModels() {
+      try {
+        const res = await fetch("/api/models");
+        const data = await res.json();
+        modelSelect.innerHTML = "";
+        const stModel = document.getElementById("stModel");
+        if (stModel) stModel.innerHTML = "";
+        (data.models || []).forEach((m) => {
+          const opt = document.createElement("option");
+          opt.value = m;
+          opt.textContent = m;
+          if (m === data.current) opt.selected = true;
+          modelSelect.appendChild(opt);
+          if (stModel) {
+            const opt2 = opt.cloneNode(true);
+            if (m === data.current) opt2.selected = true;
+            stModel.appendChild(opt2);
+          }
+        });
+      } catch (err) {
+        console.warn("Model listesi alınamadı", err);
+      }
+    }
+
+    // ---- Tab switcher + LLM backend selector + full settings panel ----
+    const tabBtnHud = document.getElementById("tabBtnHud");
+    const tabBtnSettings = document.getElementById("tabBtnSettings");
+    const paneHud = document.getElementById("paneHud");
+    const paneSettings = document.getElementById("paneSettings");
+    const bpToggleBtn = document.getElementById("bpToggle");
+    const stBackend = document.getElementById("stBackend");
+    const stModel = document.getElementById("stModel");
+    const stCustomModel = document.getElementById("stCustomModel");
+    const stOllamaUrl = document.getElementById("stOllamaUrl");
+    const stOllamaUrlRow = document.getElementById("stOllamaUrlRow");
+    const backendPanel = document.getElementById("backendPanel");
+    const bpKey = document.getElementById("bpKey");
+    const bpCmd = document.getElementById("bpCmd");
+    const bpStatus = document.getElementById("bpStatus");
+    const bpKeyRow = document.getElementById("bpKeyRow");
+    const bpCmdRow = document.getElementById("bpCmdRow");
+    const stSaveStatus = document.getElementById("stSaveStatus");
+    let backendInfo = null;
+
+    function switchRightTab(tabName) {
+      const isSettings = tabName === "settings";
+      paneHud.classList.toggle("hide-pane", isSettings);
+      paneSettings.classList.toggle("hide-pane", !isSettings);
+      tabBtnHud.classList.toggle("active", !isSettings);
+      tabBtnSettings.classList.toggle("active", isSettings);
+      bpToggleBtn.classList.toggle("active", isSettings);
+    }
+    tabBtnHud.addEventListener("click", () => switchRightTab("hud"));
+    tabBtnSettings.addEventListener("click", () => switchRightTab("settings"));
+    bpToggleBtn.addEventListener("click", () => {
+      const currentlySettings = !paneSettings.classList.contains("hide-pane");
+      switchRightTab(currentlySettings ? "hud" : "settings");
+    });
+
+    function setBpStatus(text, ok) {
+      bpStatus.textContent = text;
+      bpStatus.style.color = ok === false ? "#fb7185" : (ok ? "#34d399" : "#94a3b8");
+    }
+
+    function setSaveStatus(text, ok) {
+      if (!stSaveStatus) return;
+      stSaveStatus.textContent = text;
+      stSaveStatus.style.color = ok === false ? "#fb7185" : (ok ? "#34d399" : "#94a3b8");
+    }
+
+    function paintBackendBadge(info) {
+      if (!info) return;
+      const kind = (info.kind || "").toLowerCase();
+      const colors = { ollama: "#34d399", openrouter: "#a78bfa", gemini: "#38bdf8", antigravity: "#fbbf24", custom: "#94a3b8" };
+      bpBadge.textContent = kind.toUpperCase() + (info.last_error ? " ⚠" : " ✔");
+      bpBadge.style.color = colors[kind] || "var(--muted)";
+      try { if (modelSelect.parentNode) modelSelect.parentNode.insertBefore(bpBadge, modelSelect.nextSibling); } catch (_) {}
+    }
+
+    function syncPanelRows(kindOverride) {
+      const k = kindOverride || stBackend.value || backendSelect.value;
+      if (stOllamaUrlRow) stOllamaUrlRow.style.display = k === "ollama" ? "flex" : "none";
+      bpKeyRow.style.display = k === "openrouter" ? "flex" : "none";
+      bpCmdRow.style.display = k === "custom" ? "flex" : "none";
+      if (k === "openrouter") bpKey.placeholder = backendInfo && backendInfo.has_key ? "Kayıtlı (değiştirmek için yaz)" : "sk-or-v1-...";
+    }
+
+    function syncSettingsControlsToUI() {
+      const s = appSettings;
+      ttsEnabled = s.tts_enabled !== false;
+      ttsToggle.classList.toggle("active", ttsEnabled);
+      ttsToggle.textContent = ttsEnabled ? trText("voiceOn") : trText("voiceOff");
+
+      document.getElementById("stTemp").value = s.temperature ?? 0.72;
+      document.getElementById("valTemp").textContent = Number(s.temperature ?? 0.72).toFixed(2);
+      document.getElementById("stMaxTokens").value = s.max_tokens ?? 280;
+      document.getElementById("valMaxTokens").textContent = s.max_tokens ?? 280;
+      document.getElementById("stNumCtx").value = String(s.num_ctx ?? 4096);
+      document.getElementById("valNumCtx").textContent = s.num_ctx ?? 4096;
+      document.getElementById("stHistoryTurns").value = s.history_turns ?? 6;
+      document.getElementById("valHistoryTurns").textContent = s.history_turns ?? 6;
+      document.getElementById("stPersona").value = s.custom_persona || "";
+      if (stOllamaUrl) stOllamaUrl.value = s.ollama_url || "http://127.0.0.1:11434";
+
+      document.getElementById("stVoice").value = s.tts_voice || "tr-TR-EmelNeural";
+      document.getElementById("stRate").value = s.tts_rate_pct ?? -4;
+      document.getElementById("valRate").textContent = `${(s.tts_rate_pct ?? -4) >= 0 ? "+" : ""}${s.tts_rate_pct ?? -4}%`;
+      document.getElementById("stPitch").value = s.tts_pitch_hz ?? -3;
+      document.getElementById("valPitch").textContent = `${(s.tts_pitch_hz ?? -3) >= 0 ? "+" : ""}${s.tts_pitch_hz ?? -3}Hz`;
+
+      const eyeBtn = document.getElementById("stEyeFollowBtn");
+      const eyeOn = s.eye_follow_mouse !== false;
+      eyeBtn.classList.toggle("active", eyeOn);
+      eyeBtn.textContent = eyeOn ? "👁 Fare Bakış Takibi: Açık" : "👁 Fare Bakış Takibi: Kapalı";
+
+      const zEl = document.getElementById("stZoomScale");
+      if (zEl) {
+        zEl.value = s.portrait_zoom ?? 0.95;
+        document.getElementById("valZoomScale").textContent = `${Number(s.portrait_zoom ?? 0.95).toFixed(2)}x`;
+      }
+      document.getElementById("stMotionScale").value = s.face_motion_scale ?? 1.0;
+      document.getElementById("valMotionScale").textContent = `${Number(s.face_motion_scale ?? 1.0).toFixed(2)}x`;
+      document.getElementById("stLipScale").value = s.lip_sync_scale ?? 1.0;
+      document.getElementById("valLipScale").textContent = `${Number(s.lip_sync_scale ?? 1.0).toFixed(2)}x`;
+      document.getElementById("stBlinkInt").value = s.blink_interval_s ?? 3.5;
+      document.getElementById("valBlinkInt").textContent = `${Number(s.blink_interval_s ?? 3.5).toFixed(1)} sn`;
+      document.getElementById("stBaseSmile").value = s.base_smile ?? 0.08;
+      document.getElementById("valBaseSmile").textContent = Number(s.base_smile ?? 0.08).toFixed(2);
+
+      document.getElementById("stStance").value = s.forced_stance || "auto";
+      document.getElementById("stTickHz").value = s.tick_hz ?? 10;
+      document.getElementById("valTickHz").textContent = `${s.tick_hz ?? 10} Hz`;
+      document.getElementById("stPlasticity").value = s.plasticity_rate ?? 1.0;
+      document.getElementById("valPlasticity").textContent = `${Number(s.plasticity_rate ?? 1.0).toFixed(2)}x`;
+      const proBtn = document.getElementById("stProactiveBtn");
+      if (proBtn) {
+        const proOn = s.proactive_enabled === true;
+        proBtn.classList.toggle("active", proOn);
+        proBtn.textContent = proOn ? "✨ Proaktif İç-Ses: Açık" : "✨ Proaktif İç-Ses: Kapalı";
+      }
+      const proIdle = document.getElementById("stProactiveIdle");
+      if (proIdle) {
+        proIdle.value = s.proactive_idle_s ?? 90;
+        document.getElementById("valProactiveIdle").textContent = `${s.proactive_idle_s ?? 90} sn`;
+      }
+      const autoAudBtn = document.getElementById("stAutoAuditBtn");
+      if (autoAudBtn) {
+        const aaOn = s.auto_audit_enabled === true;
+        autoAudBtn.classList.toggle("active", aaOn);
+        autoAudBtn.textContent = aaOn ? "🤖 Otomatik Öz-Denetim: Açık" : "🤖 Otomatik Öz-Denetim: Kapalı";
+      }
+      const autoAudEvery = document.getElementById("stAutoAuditEvery");
+      if (autoAudEvery) {
+        autoAudEvery.value = s.auto_audit_every_turns ?? 20;
+        document.getElementById("valAutoAuditEvery").textContent = `${s.auto_audit_every_turns ?? 20} tur`;
+      }
+    }
+
+    async function loadBackend() {
+      try {
+        const res = await fetch("/api/settings");
+        const pkg = await res.json();
+        backendInfo = pkg.backend || (await (await fetch("/api/backend")).json());
+        if (pkg.settings) {
+          appSettings = { ...appSettings, ...pkg.settings };
+          syncSettingsControlsToUI();
+        }
+        backendSelect.innerHTML = "";
+        stBackend.innerHTML = "";
+        (backendInfo.kinds || []).forEach((k) => {
+          const opt = document.createElement("option");
+          opt.value = k.id;
+          opt.textContent = k.label;
+          backendSelect.appendChild(opt);
+          stBackend.appendChild(opt.cloneNode(true));
+        });
+        backendSelect.value = backendInfo.kind;
+        stBackend.value = backendInfo.kind;
+        bpCmd.value = backendInfo.command || "";
+        syncPanelRows(backendInfo.kind);
+        paintBackendBadge(backendInfo);
+        if (backendInfo.last_error) setBpStatus("Son hata: " + backendInfo.last_error, false);
+        else setBpStatus("Aktif: " + backendInfo.label + " · model: " + backendInfo.model, true);
+      } catch (_) {}
+    }
+
+    setInterval(paintMoodRing, 1000);
+
+    async function applyBackend(kindSource, modelSource) {
+      const kind = kindSource || stBackend.value || backendSelect.value;
+      const customMdl = (stCustomModel && stCustomModel.value.trim()) || "";
+      const chosenModel = customMdl || modelSource || "";
+      backendSelect.value = kind;
+      stBackend.value = kind;
+      setBpStatus("Bağlanıyor...", null);
+      try {
+        if (stOllamaUrl && stOllamaUrl.value.trim()) {
+          await fetch("/api/settings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ollama_url: stOllamaUrl.value.trim() }),
+          });
+        }
+        const res = await fetch("/api/backend", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            kind,
+            model: chosenModel,
+            api_key: bpKey.value.trim(),
+            command: bpCmd.value.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          setBpStatus(data.error || "Backend değiştirilemedi", false);
+          switchRightTab("settings");
+          return false;
+        }
+        backendInfo = data;
+        bpKey.value = "";
+        if (stCustomModel) stCustomModel.value = "";
+        await loadModels();
+        if (data.model) {
+          modelSelect.value = data.model;
+          if (stModel) stModel.value = data.model;
+        }
+        paintBackendBadge(data);
+        setBpStatus("Aktif: " + data.label + " · model: " + data.model, true);
+        return true;
+      } catch (err) {
+        setBpStatus("Sunucuya ulaşılamadı", false);
+        return false;
+      }
+    }
+
+    async function onBackendDropdownChange(k) {
+      backendSelect.value = k;
+      stBackend.value = k;
+      syncPanelRows(k);
+      const needKey = k === "openrouter" && !(backendInfo && backendInfo.kind === "openrouter" && backendInfo.has_key) && !bpKey.value.trim();
+      const needCmd = k === "custom" && !bpCmd.value.trim();
+      if (needKey || needCmd) {
+        switchRightTab("settings");
+        setBpStatus(needKey ? "OpenRouter API anahtarını gir, sonra Uygula." : "Komutu gir (örn: mycli -p {prompt}), sonra Uygula.", null);
+        return;
+      }
+      await applyBackend(k, "");
+    }
+
+    backendSelect.addEventListener("change", () => onBackendDropdownChange(backendSelect.value));
+    stBackend.addEventListener("change", () => onBackendDropdownChange(stBackend.value));
+
+    modelSelect.addEventListener("change", async () => {
+      if (stModel) stModel.value = modelSelect.value;
+      await applyBackend(backendSelect.value, modelSelect.value);
+    });
+    stModel.addEventListener("change", async () => {
+      modelSelect.value = stModel.value;
+      await applyBackend(stBackend.value, stModel.value);
+    });
+    document.getElementById("stRefreshModels").addEventListener("click", async () => {
+      setBpStatus("Modeller yenileniyor...", null);
+      await loadModels();
+      setBpStatus("Model listesi güncellendi.", true);
+    });
+
+    document.getElementById("bpApply").addEventListener("click", () => applyBackend(stBackend.value, stModel.value));
+    document.getElementById("bpTest").addEventListener("click", async () => {
+      setBpStatus("Test ediliyor (CLI ilk açılışta yavaş olabilir)...", null);
+      try {
+        const res = await fetch("/api/backend/test", { method: "POST" });
+        const data = await res.json();
+        setBpStatus(data.ok ? "Çalışıyor: " + data.reply : "Hata: " + data.error, !!data.ok);
+      } catch (_) {
+        setBpStatus("Test isteği başarısız", false);
+      }
+    });
+
+    async function saveRuntimeSettings(partial = null) {
+      const payload = partial || {
+        temperature: parseFloat(document.getElementById("stTemp").value),
+        max_tokens: parseInt(document.getElementById("stMaxTokens").value, 10),
+        num_ctx: parseInt(document.getElementById("stNumCtx").value, 10),
+        history_turns: parseInt(document.getElementById("stHistoryTurns").value, 10),
+        custom_persona: document.getElementById("stPersona").value,
+        ollama_url: stOllamaUrl ? stOllamaUrl.value.trim() : "http://127.0.0.1:11434",
+        tts_enabled: ttsEnabled,
+        tts_voice: document.getElementById("stVoice").value,
+        tts_rate_pct: parseInt(document.getElementById("stRate").value, 10),
+        tts_pitch_hz: parseInt(document.getElementById("stPitch").value, 10),
+        portrait_zoom: parseFloat(document.getElementById("stZoomScale").value),
+        face_motion_scale: parseFloat(document.getElementById("stMotionScale").value),
+        lip_sync_scale: parseFloat(document.getElementById("stLipScale").value),
+        blink_interval_s: parseFloat(document.getElementById("stBlinkInt").value),
+        base_smile: parseFloat(document.getElementById("stBaseSmile").value),
+        eye_follow_mouse: appSettings.eye_follow_mouse !== false,
+        tick_hz: parseInt(document.getElementById("stTickHz").value, 10),
+        plasticity_rate: parseFloat(document.getElementById("stPlasticity").value),
+        forced_stance: document.getElementById("stStance").value,
+        proactive_enabled: appSettings.proactive_enabled === true,
+        proactive_idle_s: parseInt(document.getElementById("stProactiveIdle")?.value || "90", 10),
+        auto_audit_enabled: appSettings.auto_audit_enabled === true,
+        auto_audit_every_turns: parseInt(document.getElementById("stAutoAuditEvery")?.value || "20", 10),
+      };
+      appSettings = { ...appSettings, ...payload };
+      syncSettingsControlsToUI();
+      try {
+        const res = await fetch("/api/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (data && data.settings) {
+          appSettings = { ...appSettings, ...data.settings };
+          syncSettingsControlsToUI();
+        }
+        setSaveStatus("✓ Ayarlar kaydedildi ve canlı uygulandı.", true);
+      } catch (_) {
+        setSaveStatus("Ayarlar yerel belleğe uygulandı.", null);
+      }
+    }
+
+    for (const id of [
+      "stTemp", "stMaxTokens", "stNumCtx", "stHistoryTurns",
+      "stVoice", "stRate", "stPitch",
+      "stZoomScale", "stMotionScale", "stLipScale", "stBlinkInt", "stBaseSmile",
+      "stStance", "stTickHz", "stPlasticity", "stProactiveIdle", "stAutoAuditEvery",
+    ]) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", () => {
+          appSettings.temperature = parseFloat(document.getElementById("stTemp").value);
+          appSettings.max_tokens = parseInt(document.getElementById("stMaxTokens").value, 10);
+          appSettings.num_ctx = parseInt(document.getElementById("stNumCtx").value, 10);
+          appSettings.history_turns = parseInt(document.getElementById("stHistoryTurns").value, 10);
+          appSettings.tts_voice = document.getElementById("stVoice").value;
+          appSettings.tts_rate_pct = parseInt(document.getElementById("stRate").value, 10);
+          appSettings.tts_pitch_hz = parseInt(document.getElementById("stPitch").value, 10);
+          appSettings.portrait_zoom = parseFloat(document.getElementById("stZoomScale").value);
+          appSettings.face_motion_scale = parseFloat(document.getElementById("stMotionScale").value);
+          appSettings.lip_sync_scale = parseFloat(document.getElementById("stLipScale").value);
+          appSettings.blink_interval_s = parseFloat(document.getElementById("stBlinkInt").value);
+          appSettings.base_smile = parseFloat(document.getElementById("stBaseSmile").value);
+          appSettings.forced_stance = document.getElementById("stStance").value;
+          appSettings.tick_hz = parseInt(document.getElementById("stTickHz").value, 10);
+          appSettings.plasticity_rate = parseFloat(document.getElementById("stPlasticity").value);
+          appSettings.proactive_idle_s = parseInt(document.getElementById("stProactiveIdle")?.value || "90", 10);
+          appSettings.auto_audit_every_turns = parseInt(document.getElementById("stAutoAuditEvery")?.value || "20", 10);
+          syncSettingsControlsToUI();
+        });
+        el.addEventListener("change", () => saveRuntimeSettings());
+      }
+    }
+
+    document.getElementById("stProactiveBtn")?.addEventListener("click", () => {
+      appSettings.proactive_enabled = !(appSettings.proactive_enabled === true);
+      saveRuntimeSettings({ proactive_enabled: appSettings.proactive_enabled });
+    });
+    document.getElementById("stTriggerDream")?.addEventListener("click", async () => {
+      setSaveStatus("🌙 Rüya konsolidasyonu çalıştırılıyor...", null);
+      try {
+        const res = await fetch("/api/dream", { method: "POST" });
+        const data = await res.json();
+        setSaveStatus(data.ok ? `✓ Rüya: ${data.dream.insight}` : "Rüya için en az 1 anı gerekli.", data.ok);
+      } catch (_) {
+        setSaveStatus("Rüya konsolidasyonu çağrılamadı.", false);
+      }
+    });
+    document.getElementById("stTriggerProactive")?.addEventListener("click", async () => {
+      setSaveStatus("💬 Proaktif iç-ses hazırlanıyor...", null);
+      try {
+        const res = await fetch("/api/proactive", { method: "POST" });
+        const data = await res.json();
+        if (data.ok && data.proactive?.message) {
+          latestState = data.proactive.state || latestState;
+          renderPhilosophyHud(latestState);
+          appendChatMessage("soma", data.proactive.message, `proaktif iç-ses · duruş: ${data.proactive.stance || "derin"}`);
+          if (ttsEnabled) enqueueTurkishSentence(data.proactive.message);
+          setSaveStatus("✓ Proaktif iç-ses paylaşıldı.", true);
+        } else {
+          setSaveStatus("Proaktif iç-ses üretilemedi.", false);
+        }
+      } catch (_) {
+        setSaveStatus("Proaktif iç-ses çağrılamadı.", false);
+      }
+    });
+    async function loadJournalBox() {
+      const box = document.getElementById("journalBox");
+      if (!box) return;
+      try {
+        const res = await fetch("/api/memory/journal");
+        const j = await res.json();
+        const beliefs = j.belief_ledger || [];
+        const dreams = j.dream_insights || [];
+        const facts = j.core_facts || {};
+        const priv = j.private_journal || [];
+        const factKeys = Object.keys(facts);
+        let html = `<div style="margin-bottom:6px"><b>Çekirdek Gerçekler (${factKeys.length})</b></div>`;
+        html += factKeys.length
+          ? factKeys.map(k => `<div>• <b>${String(k).replace(/</g, "&lt;")}:</b> ${String(facts[k]).replace(/</g, "&lt;")}</div>`).join("")
+          : `<div style="opacity:.7;margin-bottom:6px">Henüz kayıtlı çekirdek gerçek yok.</div>`;
+        html += `<div style="margin:6px 0 4px"><b>Özel İç Defter (${priv.length})</b></div>`;
+        html += priv.length
+          ? priv.slice(-5).map(p => `<div>• [T${p.turn ?? 0}] ${String(p.text || "").replace(/</g, "&lt;")}</div>`).join("")
+          : `<div style="opacity:.7;margin-bottom:6px">Henüz özel iç not yok.</div>`;
+        html += `<div style="margin:6px 0 4px"><b>İnanç Defteri (${beliefs.length})</b></div>`;
+        if (!beliefs.length) {
+          html += `<div style="opacity:.7;margin-bottom:6px">Henüz kayıtlı inanç yok.</div>`;
+        } else {
+          beliefs.forEach((b, idx) => {
+            const safe = String(b.text || "").replace(/</g, "&lt;");
+            html += `<div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:4px"><span>• ${safe}</span><button type="button" data-del-belief="${idx}" style="min-height:28px;padding:2px 8px">🗑</button></div>`;
+          });
+        }
+        html += `<div style="margin:6px 0 4px"><b>Rüya İçgörüleri (${dreams.length})</b></div>`;
+        html += dreams.length
+          ? dreams.slice(-5).map(d => `<div>• ${String(d).replace(/</g, "&lt;")}</div>`).join("")
+          : `<div style="opacity:.7">Henüz rüya kaydı yok.</div>`;
+        box.innerHTML = html;
+        box.querySelectorAll("[data-del-belief]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            await fetch(`/api/memory/belief/${btn.getAttribute("data-del-belief")}`, { method: "DELETE" });
+            loadJournalBox();
+          });
+        });
+      } catch (_) {
+        box.textContent = "Günlük yüklenemedi.";
+      }
+    }
+    document.getElementById("stOpenJournal")?.addEventListener("click", async () => {
+      const box = document.getElementById("journalBox");
+      if (!box) return;
+      const opening = box.style.display === "none";
+      box.style.display = opening ? "block" : "none";
+      if (opening) await loadJournalBox();
+    });
+
+    document.getElementById("stAutoAuditBtn")?.addEventListener("click", () => {
+      appSettings.auto_audit_enabled = !(appSettings.auto_audit_enabled === true);
+      saveRuntimeSettings({ auto_audit_enabled: appSettings.auto_audit_enabled });
+    });
+
+    document.getElementById("stRunAudit")?.addEventListener("click", async () => {
+      const box = document.getElementById("auditBox");
+      setSaveStatus("🧭 İçten Öz-Denetim çalıştırılıyor (güçlü model)...", null);
+      if (box) {
+        box.style.display = "block";
+        box.textContent = "SOMA kendi organlarını, bellek sağlığını ve eksiklerini içeriden sorguluyor...";
+      }
+      try {
+        const res = await fetch("/api/self_audit", { method: "POST" });
+        const data = await res.json();
+        if (data && data.ok) {
+          if (box) box.textContent = `📁 ${data.path}\n\n${data.report_md || ""}`;
+          setSaveStatus(`✓ Evrim raporu kaydedildi: ${data.filename}`, true);
+        } else {
+          if (box) box.textContent = `⚠ ${data?.error || "Öz-denetim çalıştırılamadı."}`;
+          setSaveStatus(data?.error || "Öz-denetim başarısız.", false);
+        }
+      } catch (_) {
+        if (box) box.textContent = "⚠ Öz-denetim isteği başarısız oldu.";
+        setSaveStatus("Öz-denetim çağrılamadı.", false);
+      }
+    });
+
+    document.getElementById("stShowLatestAudit")?.addEventListener("click", async () => {
+      const box = document.getElementById("auditBox");
+      if (!box) return;
+      box.style.display = "block";
+      try {
+        const res = await fetch("/api/self_audit/latest");
+        const data = await res.json();
+        if (data && data.ok && data.report) {
+          box.textContent = `📁 ${data.report.path}\n\n${data.report.report_md || ""}`;
+        } else {
+          box.textContent = "Henüz kaydedilmiş bir evrim raporu yok. Güçlü model seçiliyken 'Sistemi Sorgula' butonuna tıkla.";
+        }
+      } catch (_) {
+        box.textContent = "Son evrim raporu yüklenemedi.";
+      }
+    });
+
+    document.getElementById("stEyeFollowBtn").addEventListener("click", () => {
+      appSettings.eye_follow_mouse = !(appSettings.eye_follow_mouse !== false);
+      saveRuntimeSettings({ eye_follow_mouse: appSettings.eye_follow_mouse });
+    });
+    document.getElementById("stSaveAll").addEventListener("click", async () => {
+      await applyBackend(stBackend.value, stModel.value);
+      await saveRuntimeSettings();
+    });
+    document.getElementById("stResetDefaults").addEventListener("click", async () => {
+      try {
+        const res = await fetch("/api/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reset_defaults: true }),
+        });
+        const data = await res.json();
+        if (data && data.settings) {
+          appSettings = { ...appSettings, ...data.settings };
+          syncSettingsControlsToUI();
+          setSaveStatus("🔄 Varsayılan ayarlara dönüldü.", true);
+        }
+      } catch (_) {}
+    });
+    document.getElementById("stTestVoice").addEventListener("click", () => {
+      const prev = ttsEnabled;
+      ttsEnabled = true;
+      speakTurkishReply("Merhaba dostum, sesim ve dudak senkronum şu an seçtiğin ince ayarlarla çalışıyor.");
+      ttsEnabled = prev;
+    });
+    document.getElementById("stStopVoice").addEventListener("click", () => resetSpeechQueue());
+    document.getElementById("stClearChatMem").addEventListener("click", async () => {
+      await fetch("/api/memory/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clear_theseus: false }),
+      });
+      chatLog.innerHTML = "";
+      setSaveStatus("🧹 Sohbet geçmişi temizlendi.", true);
+    });
+    document.getElementById("stClearTheseus").addEventListener("click", async () => {
+      await fetch("/api/memory/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clear_theseus: true }),
+      });
+      chatLog.innerHTML = "";
+      setSaveStatus("🧠 Sohbet ve Theseus kimlik anıları sıfırlandı.", true);
+    });
+
+    const exportBtn = document.createElement("button");
+    exportBtn.id = "exportChatBtn";
+    exportBtn.type = "button";
+    exportBtn.title = trText("exportTitle");
+    exportBtn.textContent = "⤓";
+    chatInput.parentNode.insertBefore(exportBtn, chatInput.nextSibling);
+    exportBtn.addEventListener("click", exportChat);
+
+    const clearBtn = document.createElement("button");
+    clearBtn.id = "clearChatBtn";
+    clearBtn.type = "button";
+    clearBtn.title = trText("clearTitle");
+    clearBtn.textContent = "🗑";
+    chatInput.parentNode.insertBefore(clearBtn, chatInput.nextSibling);
+    clearBtn.addEventListener("click", () => {
+      chatLog.innerHTML = "";
+      document.getElementById("statusText").textContent = trText("ready");
+    });
+
+    const cmdDiv = document.createElement("div");
+    cmdDiv.style.display = "none";
+    cmdDiv.style.position = "absolute";
+    cmdDiv.style.bottom = "calc(100% + 8px)";
+    cmdDiv.style.left = "0px";
+    cmdDiv.style.background = "var(--panel)";
+    cmdDiv.style.border = "1px solid var(--border-hi)";
+    cmdDiv.style.borderRadius = "10px";
+    cmdDiv.style.padding = "6px 10px";
+    cmdDiv.style.fontSize = "0.78rem";
+    cmdDiv.style.zIndex = "100";
+    cmdDiv.style.minWidth = "160px";
+    cmdDiv.style.boxShadow = "0 10px 28px rgba(0,0,0,0.55)";
+    cmdDiv.innerHTML = "";
+    for (const s of [
+      { id: "model", label: "/model — Sonraki modele geç" },
+      { id: "backend", label: "/backend — Sonraki kaynağa geç" },
+      { id: "temizle", label: "/temizle — Sohbeti temizle" },
+    ]) {
+      cmdDiv.innerHTML += `<div style="cursor:pointer;padding:5px 8px;border-radius:6px;white-space:nowrap;" onclick="selectCommand('${s.id}')">${s.label}</div>`;
+    }
+    chatForm.appendChild(cmdDiv);
+
+    chatInput.addEventListener("input", () => {
+      const v = chatInput.value.trim();
+      cmdDiv.style.display = v.startsWith("/") && !v.includes(" ") ? "block" : "none";
+    });
+    chatInput.addEventListener("input", () => { window._userTypingUntil = Date.now() + 1800; });
+    chatInput.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") cmdDiv.style.display = "none";
+    });
+    document.addEventListener("click", (ev) => {
+      if (!chatForm.contains(ev.target)) cmdDiv.style.display = "none";
+    });
+
+    function selectCommand(cmd) {
+      cmdDiv.style.display = "none";
+      if (cmd === "temizle") {
+        chatLog.innerHTML = "";
+        document.getElementById("statusText").textContent = "Hazır";
+        chatInput.value = "";
+        return;
+      }
+      if (cmd === "model") {
+        const sel = document.getElementById("modelSelect");
+        if (sel.options.length) {
+          sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length;
+          sel.dispatchEvent(new Event("change"));
+        }
+        paintBackendBadge(backendInfo);
+        chatInput.value = "";
+        return;
+      }
+      if (cmd === "backend") {
+        const sel = document.getElementById("backendSelect");
+        if (sel.options.length) {
+          sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length;
+          sel.dispatchEvent(new Event("change"));
+        }
+        chatInput.value = "";
+        return;
+      }
+    }
+
+    let streamingBubble = null;
+    let streamingTextEl = null;
+
+    async function sendChatMessage(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      appendChatMessage("user", clean);
+      chatInput.value = "";
+      document.getElementById("statusText").textContent = "Düşünüyor...";
+      resetSpeechQueue();
+
+      // Prefer real-time WebSocket token streaming + sentence-by-sentence TTS (~1s time-to-voice!)
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        streamingBubble = document.createElement("div");
+        streamingBubble.className = "msg soma";
+        streamingTextEl = document.createElement("div");
+        streamingTextEl.textContent = "";
+        streamingBubble.appendChild(streamingTextEl);
+        chatLog.appendChild(streamingBubble);
+        chatLog.scrollTop = chatLog.scrollHeight;
+        ws.send(JSON.stringify({ type: "chat", message: clean, model: modelSelect.value || null }));
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: clean, model: modelSelect.value || null }),
+        });
+        const data = await res.json();
+        latestState = data.state;
+        renderPhilosophyHud(latestState);
+        const stance = latestState.philosophy.schrodinger.collapsed;
+        appendChatMessage("soma", data.reply, `${data.model} · duruş: ${stance}`, data.turn);
+        speakTurkishReply(data.reply);
+      } catch (err) {
+        appendChatMessage("soma", "Bağlantıda geçici bir kopma oldu; tekrar dener misin?");
+      } finally {
+        document.getElementById("statusText").textContent = "Hazır";
+      }
+    }
+
+    chatForm.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      cmdDiv.style.display = "none";
+      sendChatMessage(chatInput.value);
+    });
+
+    function connectWebSocket() {
+      const proto = location.protocol === "https:" ? "wss" : "ws";
+      ws = new WebSocket(`${proto}://${location.host}/ws`);
+      ws.onopen = () => {
+        document.getElementById("wsDot").style.background = "#34d399";
+      };
+      ws.onmessage = (ev) => {
+        const pkt = JSON.parse(ev.data);
+        if (pkt.type === "state") {
+          latestState = pkt.data;
+          renderPhilosophyHud(latestState);
+        } else if (pkt.type === "dream") {
+          document.getElementById("statusText").textContent = "Sessizlikte rüya konsolidasyonu...";
+          if (pkt.data && pkt.data.insight) {
+            document.getElementById("cogitoThought").textContent = pkt.data.insight;
+          }
+          setTimeout(() => {
+            if (document.getElementById("statusText").textContent.startsWith("Sessizlikte")) {
+              document.getElementById("statusText").textContent = "Hazır";
+            }
+          }, 2500);
+        } else if (pkt.type === "proactive" && pkt.data && pkt.data.message) {
+          latestState = pkt.data.state || latestState;
+          renderPhilosophyHud(latestState);
+          const metaStr = `proaktif iç-ses · duruş: ${pkt.data.stance || "derin"}`;
+          appendChatMessage("soma", pkt.data.message, metaStr);
+          if (ttsEnabled) {
+            enqueueTurkishSentence(pkt.data.message);
+          }
+          chatLog.scrollTop = chatLog.scrollHeight;
+        } else if (pkt.type === "self_audit" && pkt.data && pkt.data.ok) {
+          const box = document.getElementById("auditBox");
+          if (box) {
+            box.style.display = "block";
+            box.textContent = `📁 ${pkt.data.path}\n\n${pkt.data.report_md || ""}`;
+          }
+          setSaveStatus(`✓ Otomatik öz-denetim tamamlandı: ${pkt.data.filename}`, true);
+        } else if (pkt.type === "chat_delta" && streamingTextEl) {
+          document.getElementById("statusText").textContent = "Konuşuyor...";
+          streamingTextEl.textContent += pkt.delta || "";
+          chatLog.scrollTop = chatLog.scrollHeight;
+        } else if (pkt.type === "chat_sentence") {
+          enqueueTurkishSentence(pkt.sentence || "");
+        } else if (pkt.type === "chat_reply") {
+          const data = pkt.data;
+          latestState = data.state;
+          renderPhilosophyHud(latestState);
+          const stance = latestState.philosophy.schrodinger.collapsed;
+          const errTag = data.llm_ok === false ? ` · ⚠ ${data.llm_error || "LLM hatası"}` : "";
+          const metaStr = `${data.model} · duruş: ${stance}${errTag}`;
+          window._somaThinking = false;
+          if (streamingBubble && streamingTextEl) {
+            streamingTextEl._rawText = data.reply;
+            streamingTextEl.innerHTML = renderChatRichText(data.reply);
+            attachTraceControl(streamingBubble, metaStr, data.turn);
+            streamingBubble = null;
+            streamingTextEl = null;
+          } else {
+            appendChatMessage("soma", data.reply, metaStr, data.turn);
+          }
+          if (backendInfo) {
+            backendInfo.last_error = data.llm_ok === false ? (data.llm_error || "hata") : "";
+            paintBackendBadge(backendInfo);
+          }
+          document.getElementById("statusText").textContent = "Hazır";
+          chatLog.scrollTop = chatLog.scrollHeight;
+        }
+      };
+      ws.onclose = () => {
+        document.getElementById("wsDot").style.background = "#fb7185";
+        setTimeout(connectWebSocket, 1800);
+      };
+    }
+
+    const traceDrawer = document.getElementById("traceDrawer");
+    const traceBackdrop = document.getElementById("traceBackdrop");
+    const traceDrawerTitle = document.getElementById("traceDrawerTitle");
+    const traceDrawerBody = document.getElementById("traceDrawerBody");
+    const traceCloseBtn = document.getElementById("traceCloseBtn");
+    let traceReqSeq = 0;
+
+    function closeCognitionTrace() {
+      if (!traceDrawer) return;
+      traceDrawer.classList.remove("open");
+      traceDrawer.setAttribute("aria-hidden", "true");
+      if (traceBackdrop) {
+        traceBackdrop.classList.remove("open");
+        traceBackdrop.setAttribute("aria-hidden", "true");
+      }
+    }
+
+    function mkEl(tag, cls, text) {
+      const el = document.createElement(tag);
+      if (cls) el.className = cls;
+      if (text !== undefined && text !== null) el.textContent = String(text);
+      return el;
+    }
+
+    function fmtTraceVal(v) {
+      if (v === undefined || v === null || v === "") return "—";
+      if (typeof v === "number") return Number.isInteger(v) ? String(v) : v.toFixed(3);
+      if (typeof v === "object") return JSON.stringify(v);
+      return String(v);
+    }
+
+    function addKvRow(grid, key, val) {
+      grid.appendChild(mkEl("div", "trace-k", key));
+      grid.appendChild(mkEl("div", "trace-v", fmtTraceVal(val)));
+    }
+
+    function renderTraceDrawer(trace) {
+      traceDrawerBody.replaceChildren();
+      const headSec = mkEl("div", "trace-sec");
+      headSec.appendChild(mkEl("div", "trace-sec-title", "Tur Özeti"));
+      const headKv = mkEl("div", "trace-kv");
+      addKvRow(headKv, "turn", trace.turn);
+      if (trace.ts) addKvRow(headKv, "ts", trace.ts);
+      if (trace.user_preview) addKvRow(headKv, "user_preview", trace.user_preview);
+      headSec.appendChild(headKv);
+      traceDrawerBody.appendChild(headSec);
+
+      const candSec = mkEl("div", "trace-sec");
+      const cands = Array.isArray(trace.candidates) ? trace.candidates : [];
+      const winners = Array.isArray(trace.winners) ? trace.winners : [];
+      candSec.appendChild(mkEl("div", "trace-sec-title", `Bilinç Adayları (${cands.length})`));
+      if (!cands.length && !winners.length) {
+        candSec.appendChild(mkEl("div", "trace-sum", "Aday kaydı yok."));
+      } else {
+        const winSet = new Set(winners.map(w => typeof w === "string" ? w : (w?.tag || w?.source || "")));
+        cands.forEach(c => {
+          const isWon = Boolean(c && (c.won || winSet.has(c.tag) || winSet.has(c.source)));
+          const card = mkEl("div", `trace-cand${isWon ? " won" : ""}`);
+          const top = mkEl("div", "trace-cand-top");
+          const label = [c?.source, c?.tag].filter(Boolean).join(" · ") || "aday";
+          top.appendChild(mkEl("span", "trace-tag", label));
+          const rawSal = Number(c?.salience);
+          const right = mkEl("span", "trace-cand-top");
+          right.appendChild(mkEl("span", "trace-k", Number.isFinite(rawSal) ? rawSal.toFixed(3) : "—"));
+          if (isWon) right.appendChild(mkEl("span", "trace-badge", "KAZANAN"));
+          top.appendChild(right);
+          card.appendChild(top);
+          const pct = Number.isFinite(rawSal) ? Math.max(0, Math.min(100, rawSal <= 1 ? rawSal * 100 : rawSal)) : 0;
+          const bar = mkEl("div", "trace-bar");
+          const fill = mkEl("div", "trace-bar-fill");
+          fill.style.width = `${pct.toFixed(1)}%`;
+          bar.appendChild(fill);
+          card.appendChild(bar);
+          if (c?.summary) card.appendChild(mkEl("div", "trace-sum", c.summary));
+          candSec.appendChild(card);
+        });
+      }
+      traceDrawerBody.appendChild(candSec);
+
+      const att = trace.attention || {};
+      const attSec = mkEl("div", "trace-sec");
+      attSec.appendChild(mkEl("div", "trace-sec-title", "Attention Schema (AST)"));
+      const attKv = mkEl("div", "trace-kv");
+      addKvRow(attKv, "focus_target", att.focus_target);
+      addKvRow(attKv, "focus_reason", att.focus_reason);
+      addKvRow(attKv, "predicted_cortex", att.predicted_cortex);
+      addKvRow(attKv, "actual_cortex", att.actual_cortex);
+      addKvRow(attKv, "prediction_error", att.prediction_error);
+      addKvRow(attKv, "self_coherence", att.self_coherence);
+      if (att.mirror_note) addKvRow(attKv, "mirror_note", att.mirror_note);
+      attSec.appendChild(attKv);
+      traceDrawerBody.appendChild(attSec);
+
+      const ai = trace.active_inference && typeof trace.active_inference === "object" ? trace.active_inference : {};
+      const aiEntries = Object.entries(ai);
+      const aiSec = mkEl("div", "trace-sec");
+      aiSec.appendChild(mkEl("div", "trace-sec-title", "Active Inference"));
+      if (!aiEntries.length) {
+        aiSec.appendChild(mkEl("div", "trace-sum", "Veri yok."));
+      } else {
+        const aiKv = mkEl("div", "trace-kv");
+        aiEntries.forEach(([k, v]) => addKvRow(aiKv, k, v));
+        aiSec.appendChild(aiKv);
+      }
+      traceDrawerBody.appendChild(aiSec);
+
+      const sumSec = mkEl("div", "trace-sec");
+      sumSec.appendChild(mkEl("div", "trace-sec-title", "Anlık Özet (Moment Summary)"));
+      sumSec.appendChild(mkEl("div", "trace-pre", trace.moment_summary || "—"));
+      traceDrawerBody.appendChild(sumSec);
+    }
+
+    async function openCognitionTrace(turn) {
+      if (!traceDrawer || !traceDrawerBody) return;
+      const reqId = ++traceReqSeq;
+      traceDrawerTitle.textContent = `${trText("traceTurnPrefix")}${turn}`;
+      traceDrawerBody.replaceChildren(mkEl("div", "trace-status", "Düşünce izi yükleniyor..."));
+      traceDrawer.classList.add("open");
+      traceDrawer.setAttribute("aria-hidden", "false");
+      if (traceBackdrop) {
+        traceBackdrop.classList.add("open");
+        traceBackdrop.setAttribute("aria-hidden", "false");
+      }
+      try {
+        const res = await fetch(`/api/cognition/trace/${encodeURIComponent(turn)}`);
+        if (reqId !== traceReqSeq) return;
+        if (res.status === 404) {
+          traceDrawerBody.replaceChildren(mkEl("div", "trace-status", `Tur #${turn} için düşünce izi bulunamadı (404).`));
+          return;
+        }
+        if (!res.ok) {
+          traceDrawerBody.replaceChildren(mkEl("div", "trace-status", `İz yüklenemedi (HTTP ${res.status}).`));
+          return;
+        }
+        const data = await res.json();
+        if (reqId !== traceReqSeq) return;
+        if (!data || !data.ok || !data.trace) {
+          traceDrawerBody.replaceChildren(mkEl("div", "trace-status", "Geçerli düşünce izi bulunamadı."));
+          return;
+        }
+        renderTraceDrawer(data.trace);
+      } catch (_) {
+        if (reqId !== traceReqSeq) return;
+        traceDrawerBody.replaceChildren(mkEl("div", "trace-status", "Düşünce izi alınırken ağ hatası oluştu."));
+      }
+    }
+
+    if (traceCloseBtn) traceCloseBtn.addEventListener("click", closeCognitionTrace);
+    if (traceBackdrop) traceBackdrop.addEventListener("click", closeCognitionTrace);
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && traceDrawer && traceDrawer.classList.contains("open")) {
+        closeCognitionTrace();
+      }
+    });
+
+    applyLang(somaLang);
+    loadModels();
+    loadBackend();
+    connectWebSocket();
+    window._somaBridge = {
+      getState: () => latestState,
+      getPointer: () => pointerOffset,
+      isSpeaking: () => isSpeakingClient,
+      getSpeechAmp: () => sampleSpeechAmplitude(),
+      getVisemes: () => sampleTurkishVisemes(),
+      setPointer: (x, y) => { pointerOffset.x = x; pointerOffset.y = y; },
+      getSettings: () => appSettings,
+    };
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+    (function initThreeHeadStage() {
+      const wrap = document.getElementById("face3dWrap");
+      const canvas = document.getElementById("lpCanvas");
+      const pill = document.getElementById("lpStatusPill");
+      if (!wrap || !canvas) return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(28, 1, 0.05, 20);
+      camera.position.set(0, 0.018, 0.56);
+
+      // Dramatic cyan-blue & warm skin 3-point lighting matching reference portrait
+      const ambient = new THREE.AmbientLight(0x16324a, 0.45);
+      scene.add(ambient);
+
+      const keyLight = new THREE.DirectionalLight(0x4dd4ff, 1.9);
+      keyLight.position.set(0.45, 0.35, 1.1);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0x00bfff, 3.8);
+      rimLight.position.set(-0.9, 0.25, -0.55);
+      scene.add(rimLight);
+
+      const fillLight = new THREE.DirectionalLight(0xffc8b0, 0.9);
+      fillLight.position.set(-0.6, 0.4, 0.9);
+      scene.add(fillLight);
+
+      const headPivot = new THREE.Group();
+      scene.add(headPivot);
+
+      // Subtle neural holographic particle halo reacting to firing_rate
+      const pCount = 180;
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        const rad = 0.24 + Math.random() * 0.14;
+        pPos[i * 3] = rad * Math.sin(phi) * Math.cos(theta);
+        pPos[i * 3 + 1] = rad * Math.cos(phi);
+        pPos[i * 3 + 2] = rad * Math.sin(phi) * Math.sin(theta) - 0.04;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+      const pMat = new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.0042, transparent: true, opacity: 0.55 });
+      const neuralHalo = new THREE.Points(pGeo, pMat);
+      headPivot.add(neuralHalo);
+
+      let morphMeshes = [];
+      let emissiveMats = [];
+      let baseModelScale = 1.0;
+      let modelRoot = null;
+
+      function resizeRenderer() {
+        const rect = wrap.getBoundingClientRect();
+        const w = Math.max(300, rect.width || wrap.clientWidth || 640);
+        const h = Math.max(300, rect.height || wrap.clientHeight || 640);
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      resizeRenderer();
+      window.addEventListener("resize", resizeRenderer);
+
+      wrap.addEventListener("mousemove", (ev) => {
+        const r = wrap.getBoundingClientRect();
+        const px = ((ev.clientX - r.left) / r.width - 0.5) * 2.0;
+        const py = ((ev.clientY - r.top) / r.height - 0.5) * 2.0;
+        window._somaBridge.setPointer(px, py);
+      });
+      wrap.addEventListener("mouseleave", () => window._somaBridge.setPointer(0, 0));
+
+      const loader = new GLTFLoader();
+      loader.load(
+        `/static/soma_head.glb?v=${Date.now()}`,
+        (gltf) => {
+          modelRoot = gltf.scene;
+          const box = new THREE.Box3().setFromObject(modelRoot);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+          const maxDim = Math.max(size.x, size.y, size.z) || 0.3;
+          baseModelScale = 0.38 / maxDim;
+          modelRoot.position.sub(center);
+          modelRoot.scale.setScalar(baseModelScale);
+          modelRoot.traverse((obj) => {
+            if (obj.isMesh && obj.morphTargetDictionary && obj.morphTargetInfluences) {
+              morphMeshes.push(obj);
+            }
+            if (obj.isMesh && obj.material) {
+              const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+              for (const m of mats) {
+                if (m && m.emissiveMap) emissiveMats.push(m);
+              }
+            }
+          });
+          headPivot.add(modelRoot);
+          if (pill) pill.textContent = "3B Sinirsel Kafa • 60 FPS WebGL";
+        },
+        undefined,
+        () => {
+          if (pill) pill.textContent = "3B Kafa yüklenemedi (/static/soma_head.glb)";
+        }
+      );
+
+      const cur = {
+        yaw: 0, pitch: 0, roll: 0, blink: 0, smile: 0.08, brow: 0,
+        jaw_open: 0, aaa: 0, eee: 0, woo: 0, firing_rate: 0.2,
+        emp_smile: 0, emp_tilt: 0, emp_brow: 0,
+      };
+      let nextAutoBlink = performance.now() + 2600;
+      let autoBlinkEnd = 0;
+
+      function setMorph(name, val) {
+        const clamped = Math.max(0, Math.min(1, val));
+        for (const m of morphMeshes) {
+          const idx = m.morphTargetDictionary[name];
+          if (idx !== undefined) m.morphTargetInfluences[idx] = clamped;
+        }
+      }
+
+      function animate(nowMs) {
+        requestAnimationFrame(animate);
+        const t = nowMs * 0.001;
+        const st = window._somaBridge.getState();
+        const rawPtr = window._somaBridge.getPointer();
+        const cfg = (window._somaBridge.getSettings && window._somaBridge.getSettings()) || {};
+        const followMouse = cfg.eye_follow_mouse !== false;
+        const ptr = followMouse ? rawPtr : { x: 0, y: 0 };
+        const motionScale = cfg.face_motion_scale != null ? Number(cfg.face_motion_scale) : 1.0;
+        const lipScale = cfg.lip_sync_scale != null ? Number(cfg.lip_sync_scale) : 1.0;
+        const blinkIntervalMs = (cfg.blink_interval_s != null ? Number(cfg.blink_interval_s) : 3.5) * 1000.0;
+        const baseSmile = cfg.base_smile != null ? Number(cfg.base_smile) : 0.08;
+        const userZoom = cfg.portrait_zoom != null ? Number(cfg.portrait_zoom) : 0.95;
+        const speaking = window._somaBridge.isSpeaking();
+        const face = st ? st.face : { blink: 0, smile: 0.15, brow: 0.0, mouth_open: 0 };
+        const firing = st ? (st.telemetry.firing_rate || 0.2) : 0.2;
+        const cue = (st && st.motor_cue) || {};
+        const emp = (st && st.mirror_empathy) || {};
+        const targetEmpSmile = Number(emp.smile || 0);
+        const rawEmpTilt = Number(emp.head_tilt || 0);
+        const targetEmpTilt = Math.max(-15, Math.min(15, Math.abs(rawEmpTilt) <= 1.0 ? rawEmpTilt * 12.0 : rawEmpTilt));
+        const targetEmpBrow = Number(emp.brow_lift || 0);
+        cur.emp_smile += (targetEmpSmile - cur.emp_smile) * 0.10;
+        cur.emp_tilt += (targetEmpTilt - cur.emp_tilt) * 0.10;
+        cur.emp_brow += (targetEmpBrow - cur.emp_brow) * 0.10;
+
+        if (nowMs >= nextAutoBlink) {
+          autoBlinkEnd = nowMs + 170;
+          nextAutoBlink = nowMs + blinkIntervalMs * (0.75 + Math.random() * 0.55);
+        }
+        const autoBlink = nowMs < autoBlinkEnd ? 1.0 : 0.0;
+        const targetBlink = Math.max(face.blink > 0.5 ? 1.0 : 0.0, autoBlink);
+
+        const isThinking = Boolean(window._somaThinking);
+        const isListening = !isThinking && Date.now() < Number(window._userTypingUntil || 0);
+        const thinkYaw = isThinking ? (6.5 + Math.sin(t * 1.4) * 3.5) : 0.0;
+        const thinkPitch = isThinking ? -3.5 : (isListening ? 2.8 : 0.0);
+        const thinkRoll = isThinking ? (Math.sin(t * 1.8) * 3.0) : 0.0;
+        const thinkBrow = isThinking ? 0.16 : 0.0;
+        const targetYaw = ((ptr.x * 16.0 + Math.sin(t * 0.52) * 3.2) + Number(cue.yaw || 0) + thinkYaw) * motionScale;
+        const targetPitch = ((ptr.y * 10.5 + Math.cos(t * 0.68) * 1.8) + Number(cue.pitch || 0) + thinkPitch) * motionScale;
+        const targetRoll = ((Math.sin(t * 0.38) * 2.2 - ptr.x * 2.5) + Number(cue.roll || 0) + cur.emp_tilt + thinkRoll) * motionScale;
+        const targetSmile = Math.max(0.0, Math.min(1.0, baseSmile + (face.smile || 0.0) * 0.45 + Number(cue.smile || 0) * 0.75 + cur.emp_smile * 0.55 + (speaking ? 0.08 : 0.0)));
+        const targetBrow = Math.max(0.0, Math.min(1.0, (face.brow || 0.0) * 0.45 + Number(cue.brow || 0) * 0.06 + cur.emp_brow * 0.45 + thinkBrow + (speaking ? Math.abs(Math.sin(t * 3.0)) * 0.2 : 0.0)));
+
+        const rawVis = window._somaBridge.getVisemes ? window._somaBridge.getVisemes() : { aaa: 0, eee: 0, woo: 0, mouth_open: 0 };
+        const visA = Math.min(1.0, (rawVis.aaa || 0) * lipScale);
+        const visE = Math.min(1.0, (rawVis.eee || 0) * lipScale);
+        const visW = Math.min(1.0, (rawVis.woo || 0) * lipScale);
+        const targetMouth = speaking ? Math.min(1.0, (rawVis.mouth_open || 0) * lipScale) : Math.min(0.2, (face.mouth_open || 0) * 0.3);
+
+        cur.yaw += (targetYaw - cur.yaw) * 0.14;
+        cur.pitch += (targetPitch - cur.pitch) * 0.14;
+        cur.roll += (targetRoll - cur.roll) * 0.12;
+        cur.blink += (targetBlink - cur.blink) * 0.45;
+        cur.smile += (targetSmile - cur.smile) * 0.12;
+        cur.brow += (targetBrow - cur.brow) * 0.14;
+        cur.jaw_open += (targetMouth - cur.jaw_open) * 0.48;
+        cur.aaa += (visA - cur.aaa) * 0.52;
+        cur.eee += (visE - cur.eee) * 0.52;
+        cur.woo += (visW - cur.woo) * 0.52;
+        cur.firing_rate += (firing - cur.firing_rate) * 0.12;
+
+        if (modelRoot) {
+          modelRoot.scale.setScalar(baseModelScale * userZoom);
+        }
+        headPivot.rotation.y = (cur.yaw * Math.PI) / 180.0;
+        headPivot.rotation.x = (cur.pitch * Math.PI) / 180.0;
+        headPivot.rotation.z = (cur.roll * Math.PI) / 180.0;
+        headPivot.position.y = Math.sin(t * 1.35) * 0.003;
+
+        neuralHalo.rotation.y = t * 0.12;
+        pMat.opacity = 0.25 + Math.min(0.65, cur.firing_rate * 1.4);
+        const pulse = 0.85 + cur.firing_rate * 1.4 + Math.sin(t * 2.1) * 0.12;
+        for (const m of emissiveMats) {
+          m.emissiveIntensity = pulse;
+        }
+
+        setMorph("blink", cur.blink);
+        setMorph("jaw_open", cur.jaw_open);
+        setMorph("smile", cur.smile);
+        setMorph("brow_up", cur.brow);
+        setMorph("vis_aaa", cur.aaa);
+        setMorph("vis_eee", cur.eee);
+        setMorph("vis_woo", cur.woo);
+
+        renderer.render(scene, camera);
+      }
+
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+
+</html>
