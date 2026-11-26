@@ -22,5 +22,8 @@ if ($LASTEXITCODE -ne 0) {
     soma_standalone.py
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-New-Item -ItemType Directory -Force -Path "dist" | Out-Null
+New-Item -ItemType Directory -Force -Path "dist\SomaMind\data" | Out-Null
+if (Test-Path "data\flywire_full.npz") {
+    Copy-Item "data\flywire_full.npz" "dist\SomaMind\data\flywire_full.npz" -Force
+}
 Compress-Archive -Path "dist\SomaMind" -DestinationPath "dist\SomaMind-Windows-x64.zip" -Force

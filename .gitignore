@@ -8,6 +8,7 @@ build/
 *.spec
 data/*
 !data/.gitkeep
+!data/flywire_full.npz
 graphify-out/
 .token-economy/
 blender/*.zip
