@@ -547,26 +547,26 @@
     <!-- Wide Stage: Three.js 3D Neural Head Stage -->
     <section class="card face-wrap">
       <div class="card-title" style="width: 100%;">
-        <span>Sinirsel 3B Kafa Sahnesi</span>
+        <span data-i18n="stageTitle">Neural 3D Head Stage</span>
         <span id="tickLabel" class="badge">Tick 0</span>
       </div>
       <div id="face3dWrap" style="position:relative;overflow:hidden;background:radial-gradient(ellipse 75% 85% at 50% 48%, #071422 0%, #04080f 85%);">
         <canvas id="lpCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;"></canvas>
         <div id="lpVignette" style="pointer-events:none;position:absolute;inset:0;background:radial-gradient(ellipse 88% 92% at 50% 50%, rgba(4,8,15,0) 76%, rgba(4,8,15,0.52) 100%);"></div>
-        <div id="lpStatusPill" style="pointer-events:none;position:absolute;left:14px;bottom:12px;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(4,12,24,0.72);border:1px solid rgba(0,229,255,0.28);color:#7dd3fc;">3B Kafa yükleniyor...</div>
+        <div id="lpStatusPill" style="pointer-events:none;position:absolute;left:14px;bottom:12px;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(4,12,24,0.72);border:1px solid rgba(0,229,255,0.28);color:#7dd3fc;" data-i18n="headLoading">Loading 3D Head...</div>
       </div>
       <canvas id="faceCanvas" width="640" height="640"></canvas>
       <div class="face-caption">
-        <span id="firingLabel">Ateşleme: 0.000</span>
-        <span id="decayLabel">Sinaptik Uyum: %0.0</span>
+        <span id="firingLabel">Firing: 0.000</span>
+        <span id="decayLabel">Synaptic Plasticity: 0.0%</span>
       </div>
     </section>
 
     <!-- Right Dock 1: Live Dialogue -->
     <section class="card">
       <div class="card-title">
-        <span>Canlı Sohbet</span>
-        <span id="statusText" class="hud-sub">Hazır</span>
+        <span data-i18n="liveChatTitle">Live Dialogue</span>
+        <span id="statusText" class="hud-sub">Ready</span>
       </div>
       <div class="chat-log" id="chatLog">
         <div class="msg soma" data-i18n-welcome="1">
@@ -589,25 +589,25 @@
 
       <div id="paneHud" style="display:flex;flex-direction:column;gap:10px;">
         <div class="card-title">
-          <span>Felsefi Düşünce Motorları</span>
+          <span data-i18n="hudEnginesTitle">Philosophical Cognitive Engines</span>
         </div>
 
       <div class="hud-block">
         <div class="hud-label">
-          <span>Sinaptik Uyum &amp; Öğrenme</span>
-          <span id="flyDecayVal">%0.0</span>
+          <span data-i18n="synapticTitle">Synaptic Plasticity &amp; Learning</span>
+          <span id="flyDecayVal">0.0%</span>
         </div>
         <div class="bar-track">
           <div class="bar-fill calm" id="flyDecayBar"></div>
         </div>
-        <div class="hud-sub" id="brainCounts">Nöron: - | Sinaps: -</div>
-        <div class="hud-sub" id="cortexSummary">6 Korteks: yükleniyor...</div>
+        <div class="hud-sub" id="brainCounts">Neurons: - | Synapses: -</div>
+        <div class="hud-sub" id="cortexSummary">6 Cortices: loading...</div>
         <div class="hud-sub" id="ntSummary">DA: - | SER: - | GABA: -</div>
       </div>
 
       <div class="hud-block">
         <div class="hud-label">
-          <span>Cogito (İç Monolog)</span>
+          <span data-i18n="cogitoTitle">Cogito (Inner Monologue)</span>
           <span id="cogitoSalience">0.00</span>
         </div>
         <div class="hud-sub" id="cogitoThought">...</div>
@@ -615,48 +615,48 @@
 
       <div class="hud-block">
         <div class="hud-label">
-          <span>Theseus'un Gemisi (Kimlik)</span>
-          <span id="theseusDrift">Δ %0.0</span>
+          <span data-i18n="theseusTitle">Ship of Theseus (Identity)</span>
+          <span id="theseusDrift">Δ 0.0%</span>
         </div>
         <div class="hud-sub" id="theseusSummary">...</div>
-        <div class="hud-sub" id="theseusMeta">Tur: 0 | Anı: 0</div>
+        <div class="hud-sub" id="theseusMeta">Turn: 0 | Memory: 0</div>
       </div>
 
       <div class="hud-block">
         <div class="hud-label">
-          <span>Schrödinger Süperpozisyonu</span>
-          <span class="stance-pill" id="schrodingerCollapsed">sefkatli</span>
+          <span data-i18n="schrodingerTitle">Schrödinger Superposition</span>
+          <span class="stance-pill" id="schrodingerCollapsed">compassionate</span>
         </div>
-        <div class="hud-sub" id="schrodingerEntropy">Entropi: 0.00</div>
-        <div class="hud-label"><span>Derin</span><span id="probDerin">34%</span></div>
+        <div class="hud-sub" id="schrodingerEntropy">Entropy: 0.00</div>
+        <div class="hud-label"><span data-i18n="stanceDeep">Deep</span><span id="probDerin">34%</span></div>
         <div class="bar-track">
           <div class="bar-fill" id="barDerin"></div>
         </div>
-        <div class="hud-label"><span>Neşeli</span><span id="probNeseli">33%</span></div>
+        <div class="hud-label"><span data-i18n="stanceJoyful">Joyful</span><span id="probNeseli">33%</span></div>
         <div class="bar-track">
           <div class="bar-fill warm" id="barNeseli"></div>
         </div>
-        <div class="hud-label"><span>Şefkatli</span><span id="probSefkatli">33%</span></div>
+        <div class="hud-label"><span data-i18n="stanceCompassionate">Compassionate</span><span id="probSefkatli">33%</span></div>
         <div class="bar-track">
           <div class="bar-fill calm" id="barSefkatli"></div>
         </div>
       </div>
 
       <div class="hud-block">
-        <div class="card-title" style="margin-bottom: 4px;"><span>Homeostaz</span></div>
-        <div class="hud-label"><span>Merak</span><span id="valCuriosity">0.60</span></div>
+        <div class="card-title" style="margin-bottom: 4px;"><span data-i18n="homeoTitle">Homeostasis</span></div>
+        <div class="hud-label"><span data-i18n="homeoCuriosity">Curiosity</span><span id="valCuriosity">0.60</span></div>
         <div class="bar-track">
           <div class="bar-fill" id="barCuriosity"></div>
         </div>
-        <div class="hud-label"><span>Yakınlık</span><span id="valWarmth">0.65</span></div>
+        <div class="hud-label"><span data-i18n="homeoWarmth">Warmth</span><span id="valWarmth">0.65</span></div>
         <div class="bar-track">
           <div class="bar-fill warm" id="barWarmth"></div>
         </div>
-        <div class="hud-label"><span>Dinginlik</span><span id="valCalm">0.75</span></div>
+        <div class="hud-label"><span data-i18n="homeoCalm">Calm</span><span id="valCalm">0.75</span></div>
         <div class="bar-track">
           <div class="bar-fill calm" id="barCalm"></div>
         </div>
-        <div class="hud-label"><span>Bilişsel Yük</span><span id="valLoad">0.15</span></div>
+        <div class="hud-label"><span data-i18n="homeoLoad">Cognitive Load</span><span id="valLoad">0.15</span></div>
         <div class="bar-track">
           <div class="bar-fill" id="barLoad"></div>
         </div>
@@ -664,29 +664,29 @@
 
       <div class="hud-block">
         <div class="hud-label">
-          <span>Qualia (Bedenlenmiş His)</span>
-          <span class="stance-pill" id="qualiaLabel">huzurlu_akis</span>
+          <span data-i18n="qualiaTitle">Qualia (Embodied Feeling)</span>
+          <span class="stance-pill" id="qualiaLabel">peaceful_flow</span>
         </div>
         <div class="hud-sub" id="qualiaSig">S:0.00 I:0.00 M:0.00</div>
-        <div class="hud-sub" id="qualiaPad">PAD: P +0.20 · A 0.25 · D 0.50 · Yorgunluk 0.10</div>
+        <div class="hud-sub" id="qualiaPad">PAD: P +0.20 · A 0.25 · D 0.50 · Fatigue 0.10</div>
       </div>
 
       <div class="hud-block">
         <div class="hud-label">
-          <span>Öteki Zihinler (Empati)</span>
-          <span id="otherMood">sakin · sohbet</span>
+          <span data-i18n="otherMindsTitle">Other Minds (Empathy)</span>
+          <span id="otherMood">calm · chat</span>
         </div>
-        <div class="hud-sub" id="otherMeta">Empati: 0.65 | Değerlik: 0.10</div>
+        <div class="hud-sub" id="otherMeta">Empathy: 0.65 | Valence: 0.10</div>
         <div class="hud-label" style="margin-top:4px;">
-          <span>Ayna Empati</span>
-          <span class="empathy-badge" id="mirrorEmpathyBadge">nötr · %0</span>
+          <span data-i18n="mirrorEmpathyLabel">Mirror Empathy</span>
+          <span class="empathy-badge" id="mirrorEmpathyBadge">neutral · 0%</span>
         </div>
       </div>
 
       <div class="hud-block">
         <div class="hud-label">
-          <span>Dasein (Zaman &amp; Rüya)</span>
-          <span id="daseinDreams">Rüya: 0</span>
+          <span data-i18n="daseinTitle">Dasein (Time &amp; Dream)</span>
+          <span id="daseinDreams">Dreams: 0</span>
         </div>
         <div class="hud-sub" id="daseinNote">...</div>
         <div class="hud-sub" id="daseinDreamDetail"></div>
@@ -694,8 +694,8 @@
 
       <div class="hud-block">
         <div class="hud-label">
-          <span>Gödel (Öz-Sorgulama)</span>
-          <span id="godelCap">Güven ≤ %75</span>
+          <span data-i18n="godelTitle">Gödel (Self-Inquiry)</span>
+          <span id="godelCap">Confidence ≤ 75%</span>
         </div>
         <div class="hud-sub" id="godelNote">...</div>
         <div class="hud-sub" id="godelTension" style="color:#fbbf24;"></div>
@@ -703,11 +703,11 @@
 
       <div class="hud-block">
         <div class="hud-label">
-          <span>Öz-Gözlem (Diyalektik)</span>
+          <span data-i18n="selfObsTitle">Self-Observation (Dialectical)</span>
           <span id="selfClock">--:--</span>
         </div>
         <div class="hud-sub" id="selfBelief">...</div>
-        <div class="hud-sub" id="selfConcepts">Kavramlar: -</div>
+        <div class="hud-sub" id="selfConcepts">Concepts: -</div>
       </div>
 
       <div class="hud-block curiosity-card" id="curiosityCard" style="display:none;">
@@ -754,19 +754,19 @@
         </div>
         <div class="mortal-grid">
           <div class="mortal-meter">
-            <div class="mortal-meter-top"><span>Enerji</span><span id="mortalValEnergy">0%</span></div>
+            <div class="mortal-meter-top"><span data-i18n="mortalEnergy">Energy</span><span id="mortalValEnergy">0%</span></div>
             <div class="mortal-track"><div class="mortal-fill" id="mortalBarEnergy"></div></div>
           </div>
           <div class="mortal-meter">
-            <div class="mortal-meter-top"><span>Bütünlük</span><span id="mortalValIntegrity">0%</span></div>
+            <div class="mortal-meter-top"><span data-i18n="mortalIntegrity">Integrity</span><span id="mortalValIntegrity">0%</span></div>
             <div class="mortal-track"><div class="mortal-fill" id="mortalBarIntegrity"></div></div>
           </div>
           <div class="mortal-meter">
-            <div class="mortal-meter-top"><span>Merak</span><span id="mortalValHunger">0%</span></div>
+            <div class="mortal-meter-top"><span data-i18n="mortalHunger">Curiosity</span><span id="mortalValHunger">0%</span></div>
             <div class="mortal-track"><div class="mortal-fill" id="mortalBarHunger"></div></div>
           </div>
           <div class="mortal-meter">
-            <div class="mortal-meter-top"><span>Bağ</span><span id="mortalValBond">0%</span></div>
+            <div class="mortal-meter-top"><span data-i18n="mortalBond">Bond</span><span id="mortalValBond">0%</span></div>
             <div class="mortal-track"><div class="mortal-fill" id="mortalBarBond"></div></div>
           </div>
         </div>
@@ -776,8 +776,8 @@
         </div>
         <div class="mortal-audit" id="mortalAuditBox">
           <div class="mortal-audit-top">
-            <span style="color:var(--muted);">Öz-Eleştiri Dürüstlük</span>
-            <span id="mortalHonestyVal" style="color:var(--cyan);font-weight:700;">%100</span>
+            <span style="color:var(--muted);" data-i18n="mortalHonestyLabel">Self-Critique Honesty</span>
+            <span id="mortalHonestyVal" style="color:var(--cyan);font-weight:700;">100%</span>
           </div>
           <div class="mortal-critique" id="mortalCritiqueText"></div>
         </div>
@@ -787,166 +787,166 @@
       <div id="paneSettings" class="hide-pane" style="display:flex;flex-direction:column;gap:10px;">
         <div class="settings-group">
           <div class="settings-group-title">
-            <span>🤖 Yapay Zeka &amp; Model Seçimi</span>
-            <button type="button" id="stRefreshModels" style="min-height:28px;padding:0 9px;font-size:0.75rem;" title="Modelleri yeniden tara">↻ Yenile</button>
+            <span data-i18n="stAiGroupTitle">🤖 AI &amp; Model Selection</span>
+            <button type="button" id="stRefreshModels" style="min-height:28px;padding:0 9px;font-size:0.75rem;" data-i18n="stRefresh">↻ Refresh</button>
           </div>
           <div class="st-field">
-            <label for="stBackend">AI Kaynağı (Backend)</label>
+            <label for="stBackend" data-i18n="stBackendLabel">AI Source (Backend)</label>
             <select id="stBackend"></select>
           </div>
           <div class="st-field">
-            <label for="stModel">Seçili Model</label>
+            <label for="stModel" data-i18n="stModelLabel">Selected Model</label>
             <select id="stModel"></select>
           </div>
           <div class="st-field">
-            <label for="stCustomModel">Özel Model Adı (Listede yoksa elle yaz)</label>
-            <input id="stCustomModel" type="text" placeholder="Örn: qwen2.5-coder:7b veya google/gemini-2.5-pro" />
+            <label for="stCustomModel" data-i18n="stCustomModelLabel">Custom Model Name (if not listed)</label>
+            <input id="stCustomModel" type="text" data-i18n-ph="stCustomModelPh" placeholder="e.g. qwen2.5-coder:7b or google/gemini-2.5-pro" />
           </div>
           <div class="st-field" id="stOllamaUrlRow">
-            <label for="stOllamaUrl">Ollama Sunucu Adresi</label>
+            <label for="stOllamaUrl" data-i18n="stOllamaUrlLabel">Ollama Server URL</label>
             <input id="stOllamaUrl" type="text" placeholder="http://127.0.0.1:11434" />
           </div>
           <div class="st-field" id="bpKeyRow" style="display:none">
-            <label for="bpKey">OpenRouter API Anahtarı</label>
+            <label for="bpKey" data-i18n="stOrKeyLabel">OpenRouter API Key</label>
             <input id="bpKey" type="password" autocomplete="off" placeholder="sk-or-v1-..." />
           </div>
           <div class="st-field" id="bpCmdRow" style="display:none">
-            <label for="bpCmd">Özel CLI Komutu</label>
-            <input id="bpCmd" type="text" placeholder="mycli -p {prompt} (prompt yoksa stdin)" />
+            <label for="bpCmd" data-i18n="stCliCmdLabel">Custom CLI Command</label>
+            <input id="bpCmd" type="text" placeholder="mycli -p {prompt} (stdin if no {prompt})" />
           </div>
           <div class="st-row">
-            <button id="bpApply" type="button" class="active" style="min-height:38px;">✓ Kaynağı &amp; Modeli Uygula</button>
-            <button id="bpTest" type="button" style="min-height:38px;">⚡ Bağlantıyı Test Et</button>
+            <button id="bpApply" type="button" class="active" style="min-height:38px;" data-i18n="stApplyModel">✓ Apply Source &amp; Model</button>
+            <button id="bpTest" type="button" style="min-height:38px;" data-i18n="stTestConn">⚡ Test Connection</button>
           </div>
-          <div id="bpStatus" class="bp-status">Kaynak ve model seçimi hazır.</div>
+          <div id="bpStatus" class="bp-status" data-i18n="stStatusReady">Source and model selection ready.</div>
 
           <div class="st-field">
-            <label for="stTemp">Yaratıcılık / Sıcaklık (Temperature) <span class="val" id="valTemp">0.72</span></label>
+            <label for="stTemp"><span data-i18n="stTempLabel">Creativity / Temperature</span> <span class="val" id="valTemp">0.72</span></label>
             <input id="stTemp" type="range" min="0.10" max="1.40" step="0.02" value="0.72" />
           </div>
           <div class="st-field">
-            <label for="stMaxTokens">Maksimum Yanıt Uzunluğu (Token) <span class="val" id="valMaxTokens">280</span></label>
+            <label for="stMaxTokens"><span data-i18n="stMaxTokensLabel">Max Response Length (Tokens)</span> <span class="val" id="valMaxTokens">280</span></label>
             <input id="stMaxTokens" type="range" min="80" max="1024" step="20" value="280" />
           </div>
           <div class="st-field">
-            <label for="stNumCtx">Bağlam Penceresi (Ollama Context) <span class="val" id="valNumCtx">4096</span></label>
+            <label for="stNumCtx"><span data-i18n="stNumCtxLabel">Context Window (Ollama)</span> <span class="val" id="valNumCtx">4096</span></label>
             <select id="stNumCtx">
-              <option value="2048">2048 (Hızlı / Düşük VRAM)</option>
-              <option value="4096" selected>4096 (Dengeli — Önerilen)</option>
-              <option value="8192">8192 (Geniş Hafıza)</option>
-              <option value="16384">16384 (Çok Geniş Hafıza)</option>
+              <option value="2048">2048 (Fast / Low VRAM)</option>
+              <option value="4096" selected>4096 (Balanced — Recommended)</option>
+              <option value="8192">8192 (Large Memory)</option>
+              <option value="16384">16384 (Extra Large Memory)</option>
             </select>
           </div>
           <div class="st-field">
-            <label for="stHistoryTurns">Hatırlanan Sohbet Geçmişi (Tur) <span class="val" id="valHistoryTurns">6</span></label>
+            <label for="stHistoryTurns"><span data-i18n="stHistoryLabel">Remembered Chat History (Turns)</span> <span class="val" id="valHistoryTurns">6</span></label>
             <input id="stHistoryTurns" type="range" min="1" max="20" step="1" value="6" />
           </div>
           <div class="st-field">
-            <label for="stPersona">Ek Kişilik &amp; Davranış Yönergesi (İsteğe Bağlı)</label>
-            <textarea id="stPersona" placeholder="Örn: Cevaplarında varoluşçu felsefeden ve nörobilimden kısa metaforlar kullan..."></textarea>
+            <label for="stPersona" data-i18n="stPersonaLabel">Extra Persona &amp; Behavior Directive (Optional)</label>
+            <textarea id="stPersona" data-i18n-ph="stPersonaPh" placeholder="e.g. Use short metaphors from existential philosophy and neuroscience..."></textarea>
           </div>
         </div>
 
         <div class="settings-group">
-          <div class="settings-group-title"><span>🔊 Ses &amp; Konuşma (TTS)</span></div>
+          <div class="settings-group-title"><span data-i18n="stVoiceGroupTitle">🔊 Voice &amp; Speech (TTS)</span></div>
           <div class="st-field">
-            <label for="stVoice">Türkçe Ses Karakteri</label>
+            <label for="stVoice" data-i18n="stVoiceLabel">Voice Character</label>
             <select id="stVoice">
-              <option value="tr-TR-EmelNeural">Emel Neural (Kadın — Doğal &amp; Sıcak)</option>
-              <option value="tr-TR-AhmetNeural">Ahmet Neural (Erkek — Tok &amp; Sakin)</option>
+              <option value="tr-TR-EmelNeural">Emel Neural (Female — Warm &amp; Natural)</option>
+              <option value="tr-TR-AhmetNeural">Ahmet Neural (Male — Deep &amp; Calm)</option>
             </select>
           </div>
           <div class="st-field">
-            <label for="stRate">Konuşma Hızı <span class="val" id="valRate">-4%</span></label>
+            <label for="stRate"><span data-i18n="stRateLabel">Speech Rate</span> <span class="val" id="valRate">-4%</span></label>
             <input id="stRate" type="range" min="-35" max="35" step="1" value="-4" />
           </div>
           <div class="st-field">
-            <label for="stPitch">Ses Tonu (Pitch) <span class="val" id="valPitch">-3Hz</span></label>
+            <label for="stPitch"><span data-i18n="stPitchLabel">Voice Pitch</span> <span class="val" id="valPitch">-3Hz</span></label>
             <input id="stPitch" type="range" min="-20" max="20" step="1" value="-3" />
           </div>
           <div class="st-row">
-            <button type="button" id="stTestVoice" style="min-height:38px;">🔊 Sesi Test Et</button>
-            <button type="button" id="stStopVoice" style="min-height:38px;">⏹ Sesi Durdur</button>
+            <button type="button" id="stTestVoice" style="min-height:38px;" data-i18n="stTestVoice">🔊 Test Voice</button>
+            <button type="button" id="stStopVoice" style="min-height:38px;" data-i18n="stStopVoice">⏹ Stop Voice</button>
           </div>
         </div>
 
         <div class="settings-group">
-          <div class="settings-group-title"><span>🎭 Canlı Portre &amp; Yüz Animasyonu</span></div>
+          <div class="settings-group-title"><span data-i18n="stFaceGroupTitle">🎭 Live Portrait &amp; Face Animation</span></div>
           <div class="st-row">
-            <button type="button" id="stEyeFollowBtn" class="active" style="min-height:38px;">👁 Fare Bakış Takibi: Açık</button>
+            <button type="button" id="stEyeFollowBtn" class="active" style="min-height:38px;">👁 Eye Mouse Tracking: On</button>
           </div>
           <div class="st-field">
-            <label for="stZoomScale">Portre Boyutu (Ekrana Sığdırma) <span class="val" id="valZoomScale">0.95x</span></label>
+            <label for="stZoomScale"><span data-i18n="stZoomLabel">Portrait Scale (Fit Screen)</span> <span class="val" id="valZoomScale">0.95x</span></label>
             <input id="stZoomScale" type="range" min="0.70" max="1.35" step="0.01" value="0.95" />
           </div>
           <div class="st-field">
-            <label for="stMotionScale">Baş Hareketi Genliği <span class="val" id="valMotionScale">1.00x</span></label>
+            <label for="stMotionScale"><span data-i18n="stMotionLabel">Head Motion Amplitude</span> <span class="val" id="valMotionScale">1.00x</span></label>
             <input id="stMotionScale" type="range" min="0.0" max="2.0" step="0.05" value="1.0" />
           </div>
           <div class="st-field">
-            <label for="stLipScale">Türkçe Dudak Senkronu Şiddeti <span class="val" id="valLipScale">1.00x</span></label>
+            <label for="stLipScale"><span data-i18n="stLipLabel">Lip-Sync Intensity</span> <span class="val" id="valLipScale">1.00x</span></label>
             <input id="stLipScale" type="range" min="0.3" max="2.0" step="0.05" value="1.0" />
           </div>
           <div class="st-field">
-            <label for="stBlinkInt">Göz Kırpma Sıklığı (Saniye) <span class="val" id="valBlinkInt">3.5 sn</span></label>
+            <label for="stBlinkInt"><span data-i18n="stBlinkLabel">Blink Interval (Sec)</span> <span class="val" id="valBlinkInt">3.5 s</span></label>
             <input id="stBlinkInt" type="range" min="1.5" max="8.0" step="0.5" value="3.5" />
           </div>
           <div class="st-field">
-            <label for="stBaseSmile">Dinlenme Tebessümü <span class="val" id="valBaseSmile">0.08</span></label>
+            <label for="stBaseSmile"><span data-i18n="stSmileLabel">Resting Smile</span> <span class="val" id="valBaseSmile">0.08</span></label>
             <input id="stBaseSmile" type="range" min="-0.10" max="0.45" step="0.02" value="0.08" />
           </div>
         </div>
 
         <div class="settings-group">
-          <div class="settings-group-title"><span>🧬 Sinir Ağı, Felsefe &amp; Bellek</span></div>
+          <div class="settings-group-title"><span data-i18n="stBrainGroupTitle">🧬 Neural Net, Philosophy &amp; Memory</span></div>
           <div class="st-field">
-            <label for="stStance">Duruş / Ruh Hali Modu</label>
+            <label for="stStance" data-i18n="stStanceLabel">Stance / Mood Mode</label>
             <select id="stStance">
-              <option value="auto">Otomatik (Schrödinger Kuantum Çökmesi)</option>
-              <option value="derin">Derin &amp; Felsefi (Sabit)</option>
-              <option value="neseli">Neşeli &amp; Canlı (Sabit)</option>
-              <option value="sefkatli">Şefkatli &amp; Empatik (Sabit)</option>
+              <option value="auto">Auto (Schrödinger Quantum Collapse)</option>
+              <option value="derin">Deep &amp; Philosophical (Fixed)</option>
+              <option value="neseli">Joyful &amp; Lively (Fixed)</option>
+              <option value="sefkatli">Compassionate &amp; Empathetic (Fixed)</option>
             </select>
           </div>
           <div class="st-field">
-            <label for="stTickHz">Nöral &amp; Felsefi Simülasyon Hızı <span class="val" id="valTickHz">10 Hz</span></label>
+            <label for="stTickHz"><span data-i18n="stTickHzLabel">Neural &amp; Cognitive Tick Rate</span> <span class="val" id="valTickHz">10 Hz</span></label>
             <input id="stTickHz" type="range" min="2" max="20" step="1" value="10" />
           </div>
           <div class="st-field">
-            <label for="stPlasticity">Sinaptik Öğrenme (STDP) Hızı <span class="val" id="valPlasticity">1.00x</span></label>
+            <label for="stPlasticity"><span data-i18n="stPlasticityLabel">Synaptic Plasticity (STDP) Rate</span> <span class="val" id="valPlasticity">1.00x</span></label>
             <input id="stPlasticity" type="range" min="0.0" max="2.5" step="0.1" value="1.0" />
           </div>
           <div class="st-row">
-            <button type="button" id="stProactiveBtn" style="min-height:44px;">✨ Proaktif İç-Ses: Kapalı</button>
+            <button type="button" id="stProactiveBtn" style="min-height:44px;">✨ Proactive Inner-Voice: Off</button>
           </div>
           <div class="st-field">
-            <label for="stProactiveIdle">Proaktif Sessizlik Eşiği <span class="val" id="valProactiveIdle">90 sn</span></label>
+            <label for="stProactiveIdle"><span data-i18n="stProactiveIdleLabel">Proactive Silence Threshold</span> <span class="val" id="valProactiveIdle">90 s</span></label>
             <input id="stProactiveIdle" type="range" min="20" max="600" step="10" value="90" />
           </div>
           <div class="st-row">
-            <button type="button" id="stTriggerDream" style="min-height:44px;">🌙 Şimdi Rüya Damıt</button>
-            <button type="button" id="stTriggerProactive" style="min-height:44px;">💬 Proaktif İç-Ses</button>
+            <button type="button" id="stTriggerDream" style="min-height:44px;" data-i18n="stTriggerDream">🌙 Consolidate Dream Now</button>
+            <button type="button" id="stTriggerProactive" style="min-height:44px;" data-i18n="stTriggerProactive">💬 Proactive Inner-Voice</button>
           </div>
           <div class="st-row">
-            <button type="button" id="stOpenJournal" style="min-height:44px;">📖 İnanç, Çekirdek &amp; Özel Defter</button>
+            <button type="button" id="stOpenJournal" style="min-height:44px;" data-i18n="stOpenJournal">📖 Beliefs, Core Facts &amp; Journal</button>
           </div>
           <div id="journalBox" style="display:none;padding:8px;border:1px solid rgba(148,163,184,.25);border-radius:8px;font-size:12px;max-height:240px;overflow:auto;"></div>
         </div>
 
         <div class="settings-group">
-          <div class="settings-group-title"><span>🧭 İçten Öz-Denetim &amp; Evrim Motoru</span></div>
-          <div style="font-size:12px;color:var(--muted);line-height:1.45;">
-            Ollama dışındaki güçlü modellerde (OpenRouter / Antigravity / Gemini) SOMA kendi organlarını ve eksiklerini içeriden ölçüp <code>data/evolution/</code> altına yol haritası üretir.
+          <div class="settings-group-title"><span data-i18n="stAuditGroupTitle">🧭 Self-Audit &amp; Evolution Engine</span></div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.45;" data-i18n="stAuditDesc">
+            With strong models (OpenRouter / Antigravity / Gemini), SOMA inspects her own organs and gaps from within and writes a roadmap under data/evolution/.
           </div>
           <div class="st-row">
-            <button type="button" id="stRunAudit" class="active" style="min-height:44px;">🔍 Sistemi Sorgula &amp; Geliştirme Planı Oluştur</button>
+            <button type="button" id="stRunAudit" class="active" style="min-height:44px;" data-i18n="stRunAudit">🔍 Run Self-Audit &amp; Build Roadmap</button>
           </div>
           <div class="st-row">
-            <button type="button" id="stShowLatestAudit" style="min-height:40px;">📄 Son Evrim Raporunu Göster</button>
-            <button type="button" id="stAutoAuditBtn" style="min-height:40px;">🤖 Otomatik Öz-Denetim: Kapalı</button>
+            <button type="button" id="stShowLatestAudit" style="min-height:40px;" data-i18n="stShowLatestAudit">📄 Show Latest Evolution Report</button>
+            <button type="button" id="stAutoAuditBtn" style="min-height:40px;">🤖 Auto Self-Audit: Off</button>
           </div>
           <div class="st-field">
-            <label for="stAutoAuditEvery">Otomatik Denetim Aralığı (Tur) <span class="val" id="valAutoAuditEvery">20 tur</span></label>
+            <label for="stAutoAuditEvery"><span data-i18n="stAutoAuditEveryLabel">Auto-Audit Interval (Turns)</span> <span class="val" id="valAutoAuditEvery">20 turns</span></label>
             <input id="stAutoAuditEvery" type="range" min="5" max="60" step="5" value="20" />
           </div>
           <div id="auditBox" style="display:none;padding:10px;border:1px solid rgba(56,189,248,.3);border-radius:8px;font-size:12px;max-height:300px;overflow:auto;white-space:pre-wrap;line-height:1.5;background:rgba(7,10,16,.75);"></div>
@@ -954,14 +954,14 @@
 
         <div class="settings-group">
           <div class="st-row">
-            <button type="button" id="stSaveAll" class="active" style="min-height:44px;">💾 Tüm Ayarları Kaydet</button>
-            <button type="button" id="stResetDefaults" style="min-height:44px;">🔄 Varsayılanlar</button>
+            <button type="button" id="stSaveAll" class="active" style="min-height:44px;" data-i18n="stSaveAll">💾 Save All Settings</button>
+            <button type="button" id="stResetDefaults" style="min-height:44px;" data-i18n="stResetDefaults">🔄 Reset Defaults</button>
           </div>
           <div class="st-row">
-            <button type="button" id="stClearChatMem" style="min-height:38px;">🧹 Sohbet Belleğini Temizle</button>
-            <button type="button" id="stClearTheseus" style="min-height:38px;">🧠 Tüm Anıları Sıfırla</button>
+            <button type="button" id="stClearChatMem" style="min-height:38px;" data-i18n="stClearChatMem">🧹 Clear Chat Memory</button>
+            <button type="button" id="stClearTheseus" style="min-height:38px;" data-i18n="stClearTheseus">🧠 Reset All Memories</button>
           </div>
-          <div id="stSaveStatus" class="bp-status">Değişiklikler anında uygulanır ve kaydedilir.</div>
+          <div id="stSaveStatus" class="bp-status" data-i18n="stSaveStatus">Changes apply and save immediately.</div>
         </div>
       </div><!-- /#paneSettings -->
     </section>
@@ -1013,6 +1013,34 @@
         mic: "Mic",
         micListening: "Listening...",
         ready: "Ready",
+        thinking: "Thinking...",
+        stageTitle: "Neural 3D Head Stage",
+        headLoading: "Loading 3D Head...",
+        liveChatTitle: "Live Dialogue",
+        hudEnginesTitle: "Philosophical Cognitive Engines",
+        synapticTitle: "Synaptic Plasticity & Learning",
+        cogitoTitle: "Cogito (Inner Monologue)",
+        theseusTitle: "Ship of Theseus (Identity)",
+        schrodingerTitle: "Schrödinger Superposition",
+        stanceDeep: "Deep",
+        stanceJoyful: "Joyful",
+        stanceCompassionate: "Compassionate",
+        homeoTitle: "Homeostasis",
+        homeoCuriosity: "Curiosity",
+        homeoWarmth: "Warmth",
+        homeoCalm: "Calm",
+        homeoLoad: "Cognitive Load",
+        qualiaTitle: "Qualia (Embodied Feeling)",
+        otherMindsTitle: "Other Minds (Empathy)",
+        mirrorEmpathyLabel: "Mirror Empathy",
+        daseinTitle: "Dasein (Time & Dream)",
+        godelTitle: "Gödel (Self-Inquiry)",
+        selfObsTitle: "Self-Observation (Dialectical)",
+        mortalEnergy: "Energy",
+        mortalIntegrity: "Integrity",
+        mortalHunger: "Curiosity",
+        mortalBond: "Bond",
+        mortalHonestyLabel: "Self-Critique Honesty",
         traceTitle: "🔍 Thought Microscope",
         traceTurnPrefix: "🔍 Thought Microscope · Turn #",
         traceLabel: "Thought microscope",
@@ -1025,8 +1053,56 @@
         personaTitle: "⏳ Persona Time Travel",
         personaApply: "Travel",
         personaToday: "Today",
+        personaReset: "Today",
         mortalTitle: "Interoception & Self-Critique",
-        otherMindsTitle: "Other Minds (Empathy)",
+        stAiGroupTitle: "🤖 AI & Model Selection",
+        stRefresh: "↻ Refresh",
+        stBackendLabel: "AI Source (Backend)",
+        stModelLabel: "Selected Model",
+        stCustomModelLabel: "Custom Model Name (if not listed)",
+        stCustomModelPh: "e.g. qwen2.5-coder:7b or google/gemini-2.5-pro",
+        stOllamaUrlLabel: "Ollama Server URL",
+        stOrKeyLabel: "OpenRouter API Key",
+        stCliCmdLabel: "Custom CLI Command",
+        stApplyModel: "✓ Apply Source & Model",
+        stTestConn: "⚡ Test Connection",
+        stStatusReady: "Source and model selection ready.",
+        stTempLabel: "Creativity / Temperature",
+        stMaxTokensLabel: "Max Response Length (Tokens)",
+        stNumCtxLabel: "Context Window (Ollama)",
+        stHistoryLabel: "Remembered Chat History (Turns)",
+        stPersonaLabel: "Extra Persona & Behavior Directive (Optional)",
+        stPersonaPh: "e.g. Use short metaphors from existential philosophy and neuroscience...",
+        stVoiceGroupTitle: "🔊 Voice & Speech (TTS)",
+        stVoiceLabel: "Voice Character",
+        stRateLabel: "Speech Rate",
+        stPitchLabel: "Voice Pitch",
+        stTestVoice: "🔊 Test Voice",
+        stStopVoice: "⏹ Stop Voice",
+        stFaceGroupTitle: "🎭 Live Portrait & Face Animation",
+        stZoomLabel: "Portrait Scale (Fit Screen)",
+        stMotionLabel: "Head Motion Amplitude",
+        stLipLabel: "Lip-Sync Intensity",
+        stBlinkLabel: "Blink Interval (Sec)",
+        stSmileLabel: "Resting Smile",
+        stBrainGroupTitle: "🧬 Neural Net, Philosophy & Memory",
+        stStanceLabel: "Stance / Mood Mode",
+        stTickHzLabel: "Neural & Cognitive Tick Rate",
+        stPlasticityLabel: "Synaptic Plasticity (STDP) Rate",
+        stProactiveIdleLabel: "Proactive Silence Threshold",
+        stTriggerDream: "🌙 Consolidate Dream Now",
+        stTriggerProactive: "💬 Proactive Inner-Voice",
+        stOpenJournal: "📖 Beliefs, Core Facts & Journal",
+        stAuditGroupTitle: "🧭 Self-Audit & Evolution Engine",
+        stAuditDesc: "With strong models (OpenRouter / Antigravity / Gemini), SOMA inspects her own organs and gaps from within and writes a roadmap under data/evolution/.",
+        stRunAudit: "🔍 Run Self-Audit & Build Roadmap",
+        stShowLatestAudit: "📄 Show Latest Evolution Report",
+        stAutoAuditEveryLabel: "Auto-Audit Interval (Turns)",
+        stSaveAll: "💾 Save All Settings",
+        stResetDefaults: "🔄 Reset Defaults",
+        stClearChatMem: "🧹 Clear Chat Memory",
+        stClearTheseus: "🧠 Reset All Memories",
+        stSaveStatus: "Changes apply and save immediately.",
       },
       tr: {
         langBtn: "EN",
@@ -1046,6 +1122,34 @@
         mic: "Mikrofon",
         micListening: "Dinliyor...",
         ready: "Hazır",
+        thinking: "Düşünüyor...",
+        stageTitle: "Sinirsel 3B Kafa Sahnesi",
+        headLoading: "3B Kafa yükleniyor...",
+        liveChatTitle: "Canlı Sohbet",
+        hudEnginesTitle: "Felsefi Düşünce Motorları",
+        synapticTitle: "Sinaptik Uyum & Öğrenme",
+        cogitoTitle: "Cogito (İç Monolog)",
+        theseusTitle: "Theseus'un Gemisi (Kimlik)",
+        schrodingerTitle: "Schrödinger Süperpozisyonu",
+        stanceDeep: "Derin",
+        stanceJoyful: "Neşeli",
+        stanceCompassionate: "Şefkatli",
+        homeoTitle: "Homeostaz",
+        homeoCuriosity: "Merak",
+        homeoWarmth: "Yakınlık",
+        homeoCalm: "Dinginlik",
+        homeoLoad: "Bilişsel Yük",
+        qualiaTitle: "Qualia (Bedenlenmiş His)",
+        otherMindsTitle: "Öteki Zihinler (Empati)",
+        mirrorEmpathyLabel: "Ayna Empati",
+        daseinTitle: "Dasein (Zaman & Rüya)",
+        godelTitle: "Gödel (Öz-Sorgulama)",
+        selfObsTitle: "Öz-Gözlem (Diyalektik)",
+        mortalEnergy: "Enerji",
+        mortalIntegrity: "Bütünlük",
+        mortalHunger: "Merak",
+        mortalBond: "Bağ",
+        mortalHonestyLabel: "Öz-Eleştiri Dürüstlük",
         traceTitle: "🔍 Düşünce Mikroskobu",
         traceTurnPrefix: "🔍 Düşünce Mikroskobu · Tur #",
         traceLabel: "Düşünce mikroskobu",
@@ -1060,7 +1164,54 @@
         personaToday: "Bugün",
         personaReset: "Bugüne Dön",
         mortalTitle: "İç-Duyum & Öz-Eleştiri",
-        otherMindsTitle: "Öteki Zihinler (Empati)",
+        stAiGroupTitle: "🤖 Yapay Zeka & Model Seçimi",
+        stRefresh: "↻ Yenile",
+        stBackendLabel: "AI Kaynağı (Backend)",
+        stModelLabel: "Seçili Model",
+        stCustomModelLabel: "Özel Model Adı (Listede yoksa elle yaz)",
+        stCustomModelPh: "Örn: qwen2.5-coder:7b veya google/gemini-2.5-pro",
+        stOllamaUrlLabel: "Ollama Sunucu Adresi",
+        stOrKeyLabel: "OpenRouter API Anahtarı",
+        stCliCmdLabel: "Özel CLI Komutu",
+        stApplyModel: "✓ Kaynağı & Modeli Uygula",
+        stTestConn: "⚡ Bağlantıyı Test Et",
+        stStatusReady: "Kaynak ve model seçimi hazır.",
+        stTempLabel: "Yaratıcılık / Sıcaklık (Temperature)",
+        stMaxTokensLabel: "Maksimum Yanıt Uzunluğu (Token)",
+        stNumCtxLabel: "Bağlam Penceresi (Ollama Context)",
+        stHistoryLabel: "Hatırlanan Sohbet Geçmişi (Tur)",
+        stPersonaLabel: "Ek Kişilik & Davranış Yönergesi (İsteğe Bağlı)",
+        stPersonaPh: "Örn: Cevaplarında varoluşçu felsefeden ve nörobilimden kısa metaforlar kullan...",
+        stVoiceGroupTitle: "🔊 Ses & Konuşma (TTS)",
+        stVoiceLabel: "Türkçe Ses Karakteri",
+        stRateLabel: "Konuşma Hızı",
+        stPitchLabel: "Ses Tonu (Pitch)",
+        stTestVoice: "🔊 Sesi Test Et",
+        stStopVoice: "⏹ Sesi Durdur",
+        stFaceGroupTitle: "🎭 Canlı Portre & Yüz Animasyonu",
+        stZoomLabel: "Portre Boyutu (Ekrana Sığdırma)",
+        stMotionLabel: "Baş Hareketi Genliği",
+        stLipLabel: "Türkçe Dudak Senkronu Şiddeti",
+        stBlinkLabel: "Göz Kırpma Sıklığı (Saniye)",
+        stSmileLabel: "Dinlenme Tebessümü",
+        stBrainGroupTitle: "🧬 Sinir Ağı, Felsefe & Bellek",
+        stStanceLabel: "Duruş / Ruh Hali Modu",
+        stTickHzLabel: "Nöral & Felsefi Simülasyon Hızı",
+        stPlasticityLabel: "Sinaptik Öğrenme (STDP) Hızı",
+        stProactiveIdleLabel: "Proaktif Sessizlik Eşiği",
+        stTriggerDream: "🌙 Şimdi Rüya Damıt",
+        stTriggerProactive: "💬 Proaktif İç-Ses",
+        stOpenJournal: "📖 İnanç, Çekirdek & Özel Defter",
+        stAuditGroupTitle: "🧭 İçten Öz-Denetim & Evrim Motoru",
+        stAuditDesc: "Ollama dışındaki güçlü modellerde (OpenRouter / Antigravity / Gemini) SOMA kendi organlarını ve eksiklerini içeriden ölçüp data/evolution/ altına yol haritası üretir.",
+        stRunAudit: "🔍 Sistemi Sorgula & Geliştirme Planı Oluştur",
+        stShowLatestAudit: "📄 Son Evrim Raporunu Göster",
+        stAutoAuditEveryLabel: "Otomatik Denetim Aralığı (Tur)",
+        stSaveAll: "💾 Tüm Ayarları Kaydet",
+        stResetDefaults: "🔄 Varsayılanlar",
+        stClearChatMem: "🧹 Sohbet Belleğini Temizle",
+        stClearTheseus: "🧠 Tüm Anıları Sıfırla",
+        stSaveStatus: "Değişiklikler anında uygulanır ve kaydedilir.",
       },
     };
     const trText = (key) => (I18N[somaLang] && I18N[somaLang][key]) || I18N.en[key] || "";
@@ -1071,6 +1222,14 @@
       document.documentElement.lang = somaLang;
       const d = I18N[somaLang];
       const setTxt = (sel, txt) => { const el = document.querySelector(sel); if (el) el.textContent = txt; };
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.getAttribute("data-i18n");
+        if (k && d[k] !== undefined) el.textContent = d[k];
+      });
+      document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+        const k = el.getAttribute("data-i18n-ph");
+        if (k && d[k] !== undefined) el.placeholder = d[k];
+      });
       if (langToggleBtn) {
         langToggleBtn.textContent = d.langBtn;
         langToggleBtn.title = d.langTitle;
@@ -1119,6 +1278,11 @@
       setTxt("#mortalCard .hud-label span:first-child", d.mortalTitle);
       const omEl = document.getElementById("otherMood");
       if (omEl && omEl.previousElementSibling) omEl.previousElementSibling.textContent = d.otherMindsTitle;
+      if (typeof _lastDreamJson !== "undefined") {
+        _lastDreamJson = null; _lastPersonaJson = null; _lastMirrorJson = null; _lastMortalJson = null; _lastCuriosityJson = null;
+      }
+      if (typeof syncSettingsControlsToUI === "function" && typeof appSettings !== "undefined") syncSettingsControlsToUI();
+      if (typeof renderPhilosophyHud === "function" && typeof latestState !== "undefined" && latestState) renderPhilosophyHud(latestState);
     }
 
     if (langToggleBtn) {
@@ -1518,39 +1682,49 @@
       if (!state) return;
       const t = state.telemetry;
       const p = state.philosophy;
+      const isTr = somaLang === "tr";
+      const loc = isTr ? "tr-TR" : "en-US";
 
-      document.getElementById("sourceBadge").textContent = `SOMA NÖRAL AĞ · ${state.neuron_count.toLocaleString("tr-TR")} nöron`;
+      document.getElementById("sourceBadge").textContent = isTr
+        ? `SOMA NÖRAL AĞ · ${state.neuron_count.toLocaleString(loc)} nöron`
+        : `SOMA NEURAL NET · ${state.neuron_count.toLocaleString(loc)} neurons`;
       document.getElementById("tickLabel").textContent = `Tick ${t.tick}`;
-      document.getElementById("firingLabel").textContent = `Ateşleme: ${t.firing_rate.toFixed(3)}`;
-      document.getElementById("decayLabel").textContent = `Sinaptik Uyum: %${t.fly_decay_pct.toFixed(1)}`;
-      document.getElementById("flyDecayVal").textContent = `%${t.fly_decay_pct.toFixed(1)}`;
+      document.getElementById("firingLabel").textContent = `${isTr ? "Ateşleme" : "Firing"}: ${t.firing_rate.toFixed(3)}`;
+      document.getElementById("decayLabel").textContent = isTr
+        ? `Sinaptik Uyum: %${t.fly_decay_pct.toFixed(1)}`
+        : `Synaptic Plasticity: ${t.fly_decay_pct.toFixed(1)}%`;
+      document.getElementById("flyDecayVal").textContent = isTr ? `%${t.fly_decay_pct.toFixed(1)}` : `${t.fly_decay_pct.toFixed(1)}%`;
       document.getElementById("flyDecayBar").style.width = `${Math.min(100, t.fly_decay_pct)}%`;
-      document.getElementById("brainCounts").textContent = `Nöron: ${state.neuron_count.toLocaleString("tr-TR")} | Sinaps: ${state.synapse_count.toLocaleString("tr-TR")}`;
+      document.getElementById("brainCounts").textContent = isTr
+        ? `Nöron: ${state.neuron_count.toLocaleString(loc)} | Sinaps: ${state.synapse_count.toLocaleString(loc)}`
+        : `Neurons: ${state.neuron_count.toLocaleString(loc)} | Synapses: ${state.synapse_count.toLocaleString(loc)}`;
       if (t.cortex_activity && Object.keys(t.cortex_activity).length) {
         const cx = t.cortex_activity;
-        document.getElementById("cortexSummary").textContent =
-          `Kavram ${(cx.concept_reservoir || 0).toFixed(2)} · Bellek ${(cx.working_memory || 0).toFixed(2)} · Kimlik ${(cx.episodic_identity || 0).toFixed(2)} · Empati ${(cx.mirror_empathy || 0).toFixed(2)} · Yaratıcılık ${(cx.creativity_hub || 0).toFixed(2)}`;
+        document.getElementById("cortexSummary").textContent = isTr
+          ? `Kavram ${(cx.concept_reservoir || 0).toFixed(2)} · Bellek ${(cx.working_memory || 0).toFixed(2)} · Kimlik ${(cx.episodic_identity || 0).toFixed(2)} · Empati ${(cx.mirror_empathy || 0).toFixed(2)} · Yaratıcılık ${(cx.creativity_hub || 0).toFixed(2)}`
+          : `Concept ${(cx.concept_reservoir || 0).toFixed(2)} · Memory ${(cx.working_memory || 0).toFixed(2)} · Identity ${(cx.episodic_identity || 0).toFixed(2)} · Empathy ${(cx.mirror_empathy || 0).toFixed(2)} · Creativity ${(cx.creativity_hub || 0).toFixed(2)}`;
       }
       if (t.neurotransmitters && Object.keys(t.neurotransmitters).length) {
         const nt = t.neurotransmitters;
         document.getElementById("ntSummary").textContent =
-          `Dopamin ${(nt.dopamine || 0).toFixed(2)} · Serotonin ${(nt.serotonin || 0).toFixed(2)} · GABA ${(nt.gaba || 0).toFixed(2)} · ACH ${(nt.acetylcholine || 0).toFixed(2)}`;
+          `${isTr ? "Dopamin" : "Dopamine"} ${(nt.dopamine || 0).toFixed(2)} · Serotonin ${(nt.serotonin || 0).toFixed(2)} · GABA ${(nt.gaba || 0).toFixed(2)} · ACH ${(nt.acetylcholine || 0).toFixed(2)}`;
       }
 
       document.getElementById("cogitoThought").textContent = p.cogito.thought;
       document.getElementById("cogitoSalience").textContent = p.cogito.salience.toFixed(2);
 
-      document.getElementById("theseusDrift").textContent = `Δ %${(p.theseus.identity_drift * 100).toFixed(1)}`;
+      document.getElementById("theseusDrift").textContent = isTr ? `Δ %${(p.theseus.identity_drift * 100).toFixed(1)}` : `Δ ${(p.theseus.identity_drift * 100).toFixed(1)}%`;
       document.getElementById("theseusSummary").textContent = p.theseus.self_summary;
-      document.getElementById("theseusMeta").textContent =
-        `Tur: ${p.theseus.turn_count} | Anı: ${p.theseus.memory_count} | İnanç: ${p.theseus.belief_count || 0}`;
+      document.getElementById("theseusMeta").textContent = isTr
+        ? `Tur: ${p.theseus.turn_count} | Anı: ${p.theseus.memory_count} | İnanç: ${p.theseus.belief_count || 0}`
+        : `Turn: ${p.theseus.turn_count} | Memory: ${p.theseus.memory_count} | Beliefs: ${p.theseus.belief_count || 0}`;
 
       const probs = p.schrodinger.probs;
       const d = Math.round((probs.derin || 0) * 100);
       const n = Math.round((probs.neseli || 0) * 100);
       const s = Math.round((probs.sefkatli || 0) * 100);
       document.getElementById("schrodingerCollapsed").textContent = p.schrodinger.collapsed;
-      document.getElementById("schrodingerEntropy").textContent = `Entropi: ${p.schrodinger.entropy.toFixed(3)}`;
+      document.getElementById("schrodingerEntropy").textContent = `${isTr ? "Entropi" : "Entropy"}: ${p.schrodinger.entropy.toFixed(3)}`;
       document.getElementById("probDerin").textContent = `${d}%`;
       document.getElementById("barDerin").style.width = `${d}%`;
       document.getElementById("probNeseli").textContent = `${n}%`;
@@ -1578,26 +1752,32 @@
           const dm = Number(h.dominance ?? 0).toFixed(2);
           const ft = Number(h.fatigue ?? 0).toFixed(2);
           const rw = Number(p.qualia.last_reward ?? 0).toFixed(2);
-          padEl.textContent = `PAD: P ${pl} · A ${ar} · D ${dm} · Yorgunluk ${ft} | Ödül ${rw}`;
+          padEl.textContent = isTr
+            ? `PAD: P ${pl} · A ${ar} · D ${dm} · Yorgunluk ${ft} | Ödül ${rw}`
+            : `PAD: P ${pl} · A ${ar} · D ${dm} · Fatigue ${ft} | Reward ${rw}`;
         }
       }
       if (p.other_minds) {
         document.getElementById("otherMood").textContent = `${p.other_minds.user_mood} · ${p.other_minds.inferred_need}`;
-        document.getElementById("otherMeta").textContent = `Empati: ${p.other_minds.empathy_score.toFixed(2)} | Değerlik: ${p.other_minds.user_valence.toFixed(2)}`;
+        document.getElementById("otherMeta").textContent = isTr
+          ? `Empati: ${p.other_minds.empathy_score.toFixed(2)} | Değerlik: ${p.other_minds.user_valence.toFixed(2)}`
+          : `Empathy: ${p.other_minds.empathy_score.toFixed(2)} | Valence: ${p.other_minds.user_valence.toFixed(2)}`;
       }
       if (p.dasein) {
-        document.getElementById("daseinDreams").textContent = `Rüya: ${p.dasein.dream_cycles}`;
+        document.getElementById("daseinDreams").textContent = `${isTr ? "Rüya" : "Dreams"}: ${p.dasein.dream_cycles}`;
         document.getElementById("daseinNote").textContent = p.dasein.temporal_note;
         const ddEl = document.getElementById("daseinDreamDetail");
         if (ddEl) {
           const parts = [];
-          if (p.dasein.last_dream_insight) parts.push(`İçgörü: ${p.dasein.last_dream_insight}`);
-          if (p.dasein.open_question) parts.push(`Soru: ${p.dasein.open_question}`);
+          if (p.dasein.last_dream_insight) parts.push(`${isTr ? "İçgörü" : "Insight"}: ${p.dasein.last_dream_insight}`);
+          if (p.dasein.open_question) parts.push(`${isTr ? "Soru" : "Question"}: ${p.dasein.open_question}`);
           ddEl.textContent = parts.join(" · ");
         }
       }
       if (p.godel) {
-        document.getElementById("godelCap").textContent = `Güven ≤ %${Math.round(p.godel.confidence_cap * 100)}`;
+        document.getElementById("godelCap").textContent = isTr
+          ? `Güven ≤ %${Math.round(p.godel.confidence_cap * 100)}`
+          : `Confidence ≤ ${Math.round(p.godel.confidence_cap * 100)}%`;
         document.getElementById("godelNote").textContent = p.godel.self_doubt_note;
         const gtEl = document.getElementById("godelTension");
         if (gtEl) {
@@ -1610,12 +1790,12 @@
         const sm = p.self_model;
         document.getElementById("selfClock").textContent = `${sm.clock_str} · ${sm.time_of_day}`;
         document.getElementById("selfBelief").textContent = sm.existential_mode
-          ? `Tez: ${sm.thesis}`
+          ? `${isTr ? "Tez" : "Thesis"}: ${sm.thesis}`
           : sm.self_belief;
         document.getElementById("selfConcepts").textContent =
           sm.active_concepts && sm.active_concepts.length
-            ? `Kavram Engramı: ${sm.active_concepts.join(" · ")}`
-            : "Kavram Engramı: dingin";
+            ? `${isTr ? "Kavram Engramı" : "Concept Engrams"}: ${sm.active_concepts.join(" · ")}`
+            : (isTr ? "Kavram Engramı: dingin" : "Concept Engrams: calm");
       }
       paintMoodRing();
       renderCuriosityHud(state.curiosity);
@@ -1640,7 +1820,7 @@
       const count = dt ? Number(dt.count || 0) : 0;
       const latest = dt && dt.latest ? dt.latest : null;
 
-      if (countEl) countEl.textContent = `${count} rüya`;
+      if (countEl) countEl.textContent = somaLang === "tr" ? `${count} rüya` : `${count} dreams`;
       if (!latest) {
         if (titleEl) titleEl.textContent = trText("dreamEmpty");
         if (narEl) narEl.textContent = "";
@@ -1649,7 +1829,7 @@
       }
       if (titleEl) {
         const tsPart = latest.ts ? ` · ${String(latest.ts).slice(0, 16).replace("T", " ")}` : "";
-        titleEl.textContent = `${latest.title || "İsimsiz Rüya"}${tsPart}`;
+        titleEl.textContent = `${latest.title || (somaLang === "tr" ? "İsimsiz Rüya" : "Untitled Dream")}${tsPart}`;
       }
       if (narEl) narEl.textContent = String(latest.narrative || "");
       if (srcEl) {
@@ -1714,19 +1894,19 @@
       const beliefEl = document.getElementById("personaBeliefInfo");
       const diffEl = document.getElementById("personaDiffInfo");
       if (!_personaHistoryList.length) {
-        if (dayEl) dayEl.textContent = "Henüz günlük kayıt yok.";
+        if (dayEl) dayEl.textContent = somaLang === "tr" ? "Henüz günlük kayıt yok." : "No daily records yet.";
         if (beliefEl) beliefEl.textContent = "";
-        if (diffEl) diffEl.textContent = _personaDiffSummary ? `Değişim: ${_personaDiffSummary}` : "";
+        if (diffEl) diffEl.textContent = _personaDiffSummary ? `${somaLang === "tr" ? "Değişim" : "Diff"}: ${_personaDiffSummary}` : "";
         return;
       }
       const safeIdx = Math.max(0, Math.min(_personaHistoryList.length - 1, Number(idx) || 0));
       const item = _personaHistoryList[safeIdx] || {};
       if (dayEl) {
-        const turns = item.turn_count != null ? ` · ${item.turn_count} tur` : "";
+        const turns = item.turn_count != null ? ` · ${item.turn_count} ${somaLang === "tr" ? "tur" : "turns"}` : "";
         dayEl.textContent = `${item.day_key || "-"} · ${item.dominant_cortex || "-"} · ${item.mood || "-"}${turns}`;
       }
       if (beliefEl) beliefEl.textContent = item.self_belief ? String(item.self_belief) : "";
-      if (diffEl) diffEl.textContent = _personaDiffSummary ? `Değişim: ${_personaDiffSummary}` : "";
+      if (diffEl) diffEl.textContent = _personaDiffSummary ? `${somaLang === "tr" ? "Değişim" : "Diff"}: ${_personaDiffSummary}` : "";
     }
 
     function renderPersonaHistoryHud(ph) {
@@ -1828,23 +2008,21 @@
       _lastMirrorJson = key;
 
       if (!empathy) {
-        badge.textContent = "nötr · %0";
+        badge.textContent = somaLang === "tr" ? "nötr · %0" : "neutral · 0%";
         badge.style.borderColor = "";
         return;
       }
-      const mood = String(empathy.mood || "nötr");
+      const mood = String(empathy.mood || (somaLang === "tr" ? "nötr" : "neutral"));
       const intensity = Math.max(0, Math.min(1, Number(empathy.intensity || 0)));
-      badge.textContent = `${mood} · %${Math.round(intensity * 100)}`;
+      badge.textContent = somaLang === "tr" ? `${mood} · %${Math.round(intensity * 100)}` : `${mood} · ${Math.round(intensity * 100)}%`;
       const tint = typeof empathy.glow_tint === "string" ? empathy.glow_tint.trim() : "";
       badge.style.borderColor = /^#[0-9a-fA-F]{3,8}$/.test(tint) ? tint : "";
     }
 
     let _lastMortalJson = null;
     const _mortalModeLabels = {
-      balanced: "Dengeli",
-      exhausted_rest: "Dinlenme",
-      tension_protect: "Gerilim",
-      curious_seek: "Meraklı",
+      en: { balanced: "Balanced", exhausted_rest: "Rest", tension_protect: "Tension", curious_seek: "Curious" },
+      tr: { balanced: "Dengeli", exhausted_rest: "Dinlenme", tension_protect: "Gerilim", curious_seek: "Meraklı" },
     };
     function _setMortalBar(valId, barId, raw) {
       const v = Math.max(0, Math.min(1, Number(raw ?? 0) || 0));
@@ -1867,10 +2045,11 @@
       card.style.display = "flex";
 
       const m = mortal || {};
-      const mode = _mortalModeLabels[m.mode] ? m.mode : "balanced";
+      const modeMap = _mortalModeLabels[somaLang] || _mortalModeLabels.en;
+      const mode = modeMap[m.mode] ? m.mode : "balanced";
       const badge = document.getElementById("mortalModeBadge");
       if (badge) {
-        badge.textContent = _mortalModeLabels[mode];
+        badge.textContent = modeMap[mode];
         badge.setAttribute("data-mode", mode);
       }
       _setMortalBar("mortalValEnergy", "mortalBarEnergy", m.metabolic_energy);
@@ -1927,9 +2106,9 @@
       const resolvedCount = Number(stats.resolved ?? 0);
 
       const openEl = document.getElementById("curiosityOpenCount");
-      if (openEl) openEl.textContent = `${openCount} açık`;
+      if (openEl) openEl.textContent = somaLang === "tr" ? `${openCount} açık` : `${openCount} open`;
       const resEl = document.getElementById("curiosityResolved");
-      if (resEl) resEl.textContent = `Çözülen: ${resolvedCount}`;
+      if (resEl) resEl.textContent = somaLang === "tr" ? `Çözülen: ${resolvedCount}` : `Resolved: ${resolvedCount}`;
 
       const listEl = document.getElementById("curiosityList");
       if (!listEl) return;
@@ -1937,7 +2116,7 @@
       if (!quests.length) {
         const empty = document.createElement("div");
         empty.className = "hud-sub";
-        empty.textContent = "Açık merak sorusu yok.";
+        empty.textContent = somaLang === "tr" ? "Açık merak sorusu yok." : "No open curiosity quests.";
         listEl.appendChild(empty);
         return;
       }
@@ -2203,7 +2382,9 @@
       const eyeBtn = document.getElementById("stEyeFollowBtn");
       const eyeOn = s.eye_follow_mouse !== false;
       eyeBtn.classList.toggle("active", eyeOn);
-      eyeBtn.textContent = eyeOn ? "👁 Fare Bakış Takibi: Açık" : "👁 Fare Bakış Takibi: Kapalı";
+      eyeBtn.textContent = eyeOn
+        ? (somaLang === "tr" ? "👁 Fare Bakış Takibi: Açık" : "👁 Eye Mouse Tracking: On")
+        : (somaLang === "tr" ? "👁 Fare Bakış Takibi: Kapalı" : "👁 Eye Mouse Tracking: Off");
 
       const zEl = document.getElementById("stZoomScale");
       if (zEl) {
@@ -2228,23 +2409,27 @@
       if (proBtn) {
         const proOn = s.proactive_enabled === true;
         proBtn.classList.toggle("active", proOn);
-        proBtn.textContent = proOn ? "✨ Proaktif İç-Ses: Açık" : "✨ Proaktif İç-Ses: Kapalı";
+        proBtn.textContent = proOn
+          ? (somaLang === "tr" ? "✨ Proaktif İç-Ses: Açık" : "✨ Proactive Inner-Voice: On")
+          : (somaLang === "tr" ? "✨ Proaktif İç-Ses: Kapalı" : "✨ Proactive Inner-Voice: Off");
       }
       const proIdle = document.getElementById("stProactiveIdle");
       if (proIdle) {
         proIdle.value = s.proactive_idle_s ?? 90;
-        document.getElementById("valProactiveIdle").textContent = `${s.proactive_idle_s ?? 90} sn`;
+        document.getElementById("valProactiveIdle").textContent = `${s.proactive_idle_s ?? 90} ${somaLang === "tr" ? "sn" : "s"}`;
       }
       const autoAudBtn = document.getElementById("stAutoAuditBtn");
       if (autoAudBtn) {
         const aaOn = s.auto_audit_enabled === true;
         autoAudBtn.classList.toggle("active", aaOn);
-        autoAudBtn.textContent = aaOn ? "🤖 Otomatik Öz-Denetim: Açık" : "🤖 Otomatik Öz-Denetim: Kapalı";
+        autoAudBtn.textContent = aaOn
+          ? (somaLang === "tr" ? "🤖 Otomatik Öz-Denetim: Açık" : "🤖 Auto Self-Audit: On")
+          : (somaLang === "tr" ? "🤖 Otomatik Öz-Denetim: Kapalı" : "🤖 Auto Self-Audit: Off");
       }
       const autoAudEvery = document.getElementById("stAutoAuditEvery");
       if (autoAudEvery) {
         autoAudEvery.value = s.auto_audit_every_turns ?? 20;
-        document.getElementById("valAutoAuditEvery").textContent = `${s.auto_audit_every_turns ?? 20} tur`;
+        document.getElementById("valAutoAuditEvery").textContent = `${s.auto_audit_every_turns ?? 20} ${somaLang === "tr" ? "tur" : "turns"}`;
       }
     }
 
@@ -2681,7 +2866,7 @@
       cmdDiv.style.display = "none";
       if (cmd === "temizle") {
         chatLog.innerHTML = "";
-        document.getElementById("statusText").textContent = "Hazır";
+        document.getElementById("statusText").textContent = trText("ready");
         chatInput.value = "";
         return;
       }
@@ -2714,7 +2899,7 @@
       if (!clean) return;
       appendChatMessage("user", clean);
       chatInput.value = "";
-      document.getElementById("statusText").textContent = "Düşünüyor...";
+      document.getElementById("statusText").textContent = trText("thinking");
       resetSpeechQueue();
 
       // Prefer real-time WebSocket token streaming + sentence-by-sentence TTS (~1s time-to-voice!)
@@ -2745,7 +2930,7 @@
       } catch (err) {
         appendChatMessage("soma", "Bağlantıda geçici bir kopma oldu; tekrar dener misin?");
       } finally {
-        document.getElementById("statusText").textContent = "Hazır";
+        document.getElementById("statusText").textContent = trText("ready");
       }
     }
 
@@ -2773,7 +2958,7 @@
           }
           setTimeout(() => {
             if (document.getElementById("statusText").textContent.startsWith("Sessizlikte")) {
-              document.getElementById("statusText").textContent = "Hazır";
+              document.getElementById("statusText").textContent = trText("ready");
             }
           }, 2500);
         } else if (pkt.type === "proactive" && pkt.data && pkt.data.message) {
@@ -2819,7 +3004,7 @@
             backendInfo.last_error = data.llm_ok === false ? (data.llm_error || "hata") : "";
             paintBackendBadge(backendInfo);
           }
-          document.getElementById("statusText").textContent = "Hazır";
+          document.getElementById("statusText").textContent = trText("ready");
           chatLog.scrollTop = chatLog.scrollHeight;
         }
       };

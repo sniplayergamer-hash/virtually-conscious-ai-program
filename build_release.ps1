@@ -1,10 +1,14 @@
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
-$py = if (Get-Command py -ErrorAction SilentlyContinue) { "py" } else { "python" }
+$py = if (Get-Command python -ErrorAction SilentlyContinue) { "python" } elseif (Get-Command py -ErrorAction SilentlyContinue) { "py" } else { throw "Python not found" }
 
+$prevEAP = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
 & $py -m PyInstaller --version *> $null
-if ($LASTEXITCODE -ne 0) {
+$hasPyInstaller = ($LASTEXITCODE -eq 0)
+$ErrorActionPreference = $prevEAP
+if (-not $hasPyInstaller) {
     & $py -m pip install pyinstaller
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
